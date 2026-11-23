@@ -1,0 +1,38 @@
+# Konfigurasi lokal dan kredensial
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# JavaScript
+node_modules/
+dist/
+coverage/
+
+# Python dan Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Database, data lokal, dan artefak model
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+/data/
+/data-science/data/
+/ai-service/artifacts/
+*.faiss
+*.joblib
+*.pkl
+
+# Editor dan sistem operasi
+.idea/
+.DS_Store
+Thumbs.db

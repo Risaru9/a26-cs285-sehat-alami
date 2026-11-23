@@ -1,0 +1,20 @@
+{
+  "is_simulated": true,
+  "events": [
+    {
+      "customer_key": "demo_001",
+      "event_type": "visit_completed",
+      "occurred_at": "2026-09-02T09:50:00+07:00"
+    },
+    {
+      "customer_key": "demo_001",
+      "event_type": "visit_completed",
+      "occurred_at": "2026-09-19T10:10:00+07:00"
+    },
+    {
+      "customer_key": "demo_002",
+      "event_type": "visit_completed",
+      "occurred_at": "2026-09-05T14:00:00+07:00"
+    }
+  ]
+}

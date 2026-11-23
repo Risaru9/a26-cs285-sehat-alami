@@ -1,0 +1,17 @@
+name: Laporan bug
+description: Laporkan masalah yang bisa diulang dengan data simulasi.
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah mengulang masalah
+      description: Cantumkan halaman, branch atau commit, dan input fiktif.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Hasil aktual dan hasil yang diharapkan
+    validations:
+      required: true

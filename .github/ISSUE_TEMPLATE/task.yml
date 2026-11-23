@@ -1,0 +1,22 @@
+name: Tugas pengembangan
+description: Rencanakan perubahan dengan hasil yang bisa diperiksa.
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Tujuan
+      description: Masalah apa yang ingin diselesaikan?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Hasil yang diharapkan
+      description: Tulis kondisi yang bisa diperiksa saat review.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Ketergantungan
+      description: Catat kontrak API, data simulasi, atau Issue terkait.
