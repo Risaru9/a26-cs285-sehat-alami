@@ -2,13 +2,18 @@
 
 Status: rancangan. Terapis dan PIC mengonfirmasi kolom wajib, kolom bersyarat, serta bentuk persetujuan sebelum tim menetapkan skema rekam medis.
 
-| Penyimpanan | Sumber | Isi |
+| Kelompok | Tabel ERD | Isi |
 | --- | --- | --- |
-| Profil pasien | Template A | Nomor RM, nama, tanggal lahir atau umur jika diperlukan, jenis kelamin, kontak, alamat, pekerjaan, dan informasi kunjungan pertama. |
-| Booking | Jadwal admin | ID pasien, jadwal, dan status booking. |
-| Kunjungan | Template B–E | Waktu hadir dan waktu selesai, anamnesis, pemeriksaan, tindakan, evaluasi, dan tindak lanjut. |
-| Persetujuan dan validasi | Template F | Status persetujuan tindakan, bukti sesuai kesepakatan PIC, identitas petugas yang memvalidasi, dan waktu validasi. |
-| Data administratif analisis | Turunan booking dan kunjungan | ID analitik, jenis dan waktu kejadian, tanggal acuan, serta fitur atau label yang didokumentasikan oleh DS. |
+| Akses, tenaga praktik dan katalog | `users`, `practitioners`, `services` | Akun dan peran aplikasi, terapis, katalog layanan. |
+| Profil pasien · A | `patients` | `patient_code` sebagai Nomor RM, nama, tanggal lahir, jenis kelamin, kontak, alamat, dan pekerjaan. |
+| Jadwal dan pengingat | `bookings`, `booking_reminders` | Booking dan status kehadiran dicatat terpisah. Pengingat mengikuti jadwal booking aktif. |
+| Rekam medis · B–E | `medical_records`, `medical_record_anamnesis`, `medical_record_examinations`, `medical_record_treatments`, `medical_record_evaluations` | Catatan pelayanan, anamnesis, pemeriksaan, satu atau beberapa tindakan, evaluasi, dan tindak lanjut. |
+| Persetujuan · F | `medical_record_consents` | Status persetujuan dan bukti tanda tangan. Bentuk bukti dan validasi terapis perlu dikonfirmasi ke PIC. |
+| Prediksi | `customer_features`, `return_predictions`, `prediction_evaluations` | Fitur administratif pada tanggal acuan, skor dan versi model, serta kunjungan ulang yang teramati. |
+| Sumber RAG | `knowledge_sources`, `knowledge_documents`, `knowledge_chunks`, `embedding_jobs` | Persetujuan referensi, versi dokumen, potongan teks dan ID vektor, serta status pembentukan indeks. |
+| Chatbot dan log | `chat_sessions`, `chat_messages`, `ai_generations`, `integration_logs` | Sesi, pesan dan referensi jawaban, status panggilan model, serta catatan integrasi. |
+
+Sebelum migrasi, tetapkan tiga aturan. Pertama, `medical_records.patient_id` harus sesuai dengan pasien pada booking bila `booking_id` terisi. Kedua, `booking_date` dan `booking_time` di ERD dipetakan ke `scheduled_at` dengan offset zona waktu pada API. Ketiga, tentukan peristiwa kunjungan selesai yang terpisah dari jadwal dan status validasi catatan.
 
 ## Atribut pada contoh analisis
 

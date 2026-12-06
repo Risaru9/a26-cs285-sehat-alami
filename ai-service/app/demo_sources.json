@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-reminder",
+    "title": "Pengingat booking melalui dashboard",
+    "version": "demo-v1",
+    "text": "Admin melihat pengingat pada dashboard ketika booking aktif memasuki 30 menit sebelum jadwal. Dashboard perlu terbuka. Booking batal tidak menghasilkan pengingat."
+  },
+  {
+    "id": "demo-return-metric",
+    "title": "Definisi kunjungan ulang 30 hari",
+    "version": "demo-v1",
+    "text": "Kunjungan ulang dalam 30 hari berarti ada kunjungan selesai setelah tanggal acuan hingga 30 hari sesudahnya. Booking dan ketidakhadiran tidak dihitung sebagai kunjungan selesai. Jika masa pengamatan belum genap 30 hari dan belum ada kunjungan ulang, data belum cukup untuk menentukan label negatif."
+  }
+]

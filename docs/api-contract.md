@@ -34,4 +34,15 @@ Untuk kesalahan, gunakan kode HTTP yang sesuai dan objek `error` dengan `code` s
 
 - Backend menghitung metrik dengan periode yang jelas, misalnya jumlah booking dan kunjungan selesai. Filter dan definisi metrik perlu kesepakatan FS dan DS.
 - Prediksi menerima fitur administratif dan tanggal acuan. Respons perlu membedakan skor dan kondisi data belum cukup.
-- Chatbot menerima pertanyaan operasional dan konteks yang lolos penyaringan, lalu mengembalikan jawaban beserta sumber atau keterangan bahwa bukti belum cukup. Kontrak detail disusun setelah contoh data dan referensi awal tersedia.
+
+## API chatbot lokal
+
+`POST /chat/answer` menerima `{"topic":"booking_reminders"}` atau `{"topic":"return_visit_metric"}`. FastAPI mengubah ID topik menjadi pertanyaan operasional yang sudah ditentukan.
+
+| HTTP | Bentuk hasil |
+| --- | --- |
+| 200 | `status` berisi `answered` atau `insufficient_context`. `answer` berisi pesan untuk pengguna. `sources` berisi daftar `id`, `title`, dan `version` yang mendukung jawaban. `is_simulated` bernilai `true`. |
+| 422 | `error.code: INVALID_TOPIC` untuk nilai topik atau field yang tidak diizinkan. |
+| 503 | `error.code: CHAT_UNAVAILABLE` saat konfigurasi belum lengkap atau layanan Gemini gagal. |
+
+`GET /health` memeriksa apakah aplikasi lokal merespons dan konfigurasi chat tersedia. `chat_configured` menunjukkan konfigurasi lokal. Permintaan chat menguji koneksi Gemini.
