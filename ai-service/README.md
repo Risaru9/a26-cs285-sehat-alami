@@ -1,19 +1,41 @@
 # AI Service
 
-Layanan FastAPI untuk demo chatbot operasional Gemini + RAG. Coba dua topik awal, yaitu pengingat booking dan definisi kunjungan ulang 30 hari. FAISS mencari referensi simulasi dan API mengembalikan sumber yang dipakai. Integrasi Express, penyimpanan PostgreSQL, dan model prediksi kunjungan ulang ada di [rancangan arsitektur](../docs/architecture.md).
+Layanan FastAPI untuk demo chatbot operasional dengan RAG. Coba dua topik awal, yaitu pengingat booking dan definisi kunjungan ulang 30 hari. FAISS mencari referensi simulasi dan API mengembalikan sumber yang dipakai. Mode Ollama menjalankan embedding dan penulisan jawaban di mesin yang sama. Mode Gemini menggunakan model lewat API Google. Lihat [arsitektur dan batas integrasi](../docs/architecture.md#chatbot-rag).
 
 ## Jalankan di Windows
 
-Dari root repo, gunakan Python 3.11.
+Dari root repo, gunakan Python 3.11. Simpan konfigurasi di `.env` yang diabaikan Git.
 
 ```powershell
 Set-Location ai-service
 py -3.11 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Isi `GEMINI_API_KEY` pada `ai-service/.env`. Ubah `GEMINI_MODEL` jika akun memakai model lain yang mendukung structured output. Jalankan dengan bind lokal.
+### Mode Ollama
+
+Pasang dan buka [Ollama untuk Windows](https://docs.ollama.com/windows) di mesin yang menjalankan FastAPI. Gunakan `CHAT_PROVIDER=ollama` di `.env` dan tarik model ini:
+
+```powershell
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull qwen3-embedding:0.6b
+```
+
+- **Generation:** [Qwen3 4B Instruct Q4](https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M), unduhan sekitar 2,5 GB. Jika mesin tidak nyaman menjalankannya, tarik [Qwen2.5 1.5B Instruct Q4](https://ollama.com/library/qwen2.5:1.5b-instruct-q4_K_M) dan ubah `OLLAMA_CHAT_MODEL=qwen2.5:1.5b-instruct-q4_K_M`.
+- **Embedding:** [Qwen3 Embedding 0.6B](https://ollama.com/library/qwen3-embedding:0.6b), unduhan sekitar 639 MB. Model ini membentuk vektor dokumen dan pertanyaan untuk FAISS.
+
+Uji satu permintaan pada satu waktu di laptop pengembangan. Mode ini memanggil Ollama melalui `127.0.0.1:11434` dengan konteks 2.048 token dan meminta Ollama melepas model setelah setiap panggilan agar ruang memori tersedia untuk model berikutnya. Ukuran unduhan berbeda dari kebutuhan RAM atau VRAM saat inferensi.
+
+Untuk demo lokal, set `OLLAMA_NO_CLOUD=1` di lingkungan Ollama dan mulai ulang aplikasinya. Periksa kedua model muncul di `ollama list`. [Pengaturan lokal Ollama](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
+
+### Mode Gemini
+
+Atur `CHAT_PROVIDER=gemini` dan isi `GEMINI_API_KEY` di `.env`. `GEMINI_MODEL` bisa diubah ke model yang tersedia pada akun. Jika `CHAT_PROVIDER` tidak ditentukan, layanan mempertahankan mode Gemini dari prototipe sebelumnya.
+
+### Jalankan API dan coba kedua topik
+
+Jalankan API dengan bind lokal.
 
 ```powershell
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --env-file .env
@@ -23,9 +45,19 @@ Buka [Swagger UI lokal](http://127.0.0.1:8000/docs) atau kirim request dari term
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/chat/answer -ContentType 'application/json' -Body '{"topic":"booking_reminders"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/chat/answer -ContentType 'application/json' -Body '{"topic":"return_visit_metric"}'
 ```
 
-Tanpa API key, `GET /health` memberi `chat_configured: false` dan `POST /chat/answer` mengembalikan `503 CHAT_UNAVAILABLE`. Permintaan chat pertama membangun indeks FAISS di memori dari [referensi demo](app/demo_sources.json).
+Permintaan chat pertama membangun indeks FAISS di memori dari [referensi demo](app/demo_sources.json). Indeks dibangun ulang saat layanan dimulai ulang setelah perpindahan mode. Gunakan tabel ini saat demo:
+
+| Skenario | Hasil yang diharapkan |
+| --- | --- |
+| `booking_reminders` | Jawaban sesuai pengingat di dashboard dan mencantumkan sumber `demo-reminder`. |
+| `return_visit_metric` | Jawaban sesuai definisi kunjungan selesai dalam jendela 30 hari, dengan sumber `demo-return-metric`. |
+| Topik lain atau field `question` tambahan | HTTP 422 sebelum aplikasi menghubungi model. |
+| Ollama berhenti, model lokal belum tersedia, atau konfigurasi Gemini tidak lengkap | HTTP 503. Pemilihan mode tetap mengikuti konfigurasi. |
+
+`GET /health` memeriksa apakah API hidup dan mode dipilih dengan konfigurasi lokal. Panggil `/chat/answer` untuk membuktikan model dan retrieval bekerja. Saat demo model asli, catat sumber yang dikutip, kecocokan isi jawaban dengan sumber, dan waktu respons pada dua topik.
 
 ## Verifikasi tanpa API key
 
@@ -33,6 +65,6 @@ Tanpa API key, `GET /health` memberi `chat_configured: false` dan `POST /chat/an
 .\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-Tes memakai respons Gemini tiruan dan indeks FAISS lokal. Endpoint demo menerima ID topik yang diizinkan dan referensinya tetap fiktif. Sambungkan ke backend setelah tim menyiapkan autentikasi, pembatasan akses, dan konteks terstruktur. Penilaian relevansi sumber dengan dokumen PIC merupakan tahap terpisah.
+Tes menjalankan FastAPI dan FAISS sungguhan dengan respons Gemini tiruan dan transport HTTP tiruan untuk Ollama. Tes memeriksa pemilihan sumber, penggunaan ulang indeks, penolakan input, kondisi referensi belum cukup, serta respons saat provider gagal. Model lokal asli dan penilaian dengan referensi PIC diuji terpisah. Penolakan ID topik dalam demo belum merupakan evaluasi pertanyaan bebas untuk Side Quest D21.
 
-Acuan implementasi: [Gemini Embeddings](https://aistudio.google.com/docs/embeddings), [Google Gen AI Python SDK](https://github.com/googleapis/python-genai), dan [FAISS cosine similarity](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances).
+Acuan implementasi: [Ollama Embed](https://docs.ollama.com/api/embed), [Ollama Chat](https://docs.ollama.com/api/chat), [Gemini Embeddings](https://aistudio.google.com/docs/embeddings), dan [FAISS cosine similarity](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances).

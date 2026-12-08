@@ -11,7 +11,7 @@ ERD tim menjadi acuan untuk profil, booking, rekam medis, dan analisis. [Layanan
 | [Frontend](frontend/README.md) | React + Vite | FS · Arsyanda dan Muhammad |
 | [Backend](backend/README.md) | Node.js + Express + PostgreSQL | FS · Arsyanda dan Muhammad |
 | [Data Science](data-science/README.md) | Python + pandas | DS · Alen dan Revalina |
-| [AI Service](ai-service/README.md) | FastAPI + Gemini API + FAISS untuk chatbot. scikit-learn direncanakan untuk prediksi. | AE · Rizal dan Kenzie |
+| [AI Service](ai-service/README.md) | FastAPI + FAISS dengan mode Qwen lokal melalui Ollama atau mode Gemini API. scikit-learn direncanakan untuk prediksi. | AE · Rizal dan Kenzie |
 
 ## Mulai bekerja
 

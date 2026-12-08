@@ -12,7 +12,10 @@ from app.main import app
 class ChatTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(
-            patch.dict(os.environ, {"GEMINI_API_KEY": "test-only", "GEMINI_MODEL": "demo-model"})
+            patch.dict(
+                os.environ,
+                {"CHAT_PROVIDER": "gemini", "GEMINI_API_KEY": "test-only", "GEMINI_MODEL": "demo-model"},
+            )
         )
         self.provider = self.enterContext(patch("app.main.genai.Client"))
         self.models = self.provider.return_value.__enter__.return_value.models

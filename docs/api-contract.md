@@ -43,6 +43,6 @@ Untuk kesalahan, gunakan kode HTTP yang sesuai dan objek `error` dengan `code` s
 | --- | --- |
 | 200 | `status` berisi `answered` atau `insufficient_context`. `answer` berisi pesan untuk pengguna. `sources` berisi daftar `id`, `title`, dan `version` yang mendukung jawaban. `is_simulated` bernilai `true`. |
 | 422 | `error.code: INVALID_TOPIC` untuk nilai topik atau field yang tidak diizinkan. |
-| 503 | `error.code: CHAT_UNAVAILABLE` saat konfigurasi belum lengkap atau layanan Gemini gagal. |
+| 503 | `error.code: CHAT_UNAVAILABLE` saat konfigurasi belum lengkap, provider gagal, atau respons provider tidak valid. |
 
-`GET /health` memeriksa apakah aplikasi lokal merespons dan konfigurasi chat tersedia. `chat_configured` menunjukkan konfigurasi lokal. Permintaan chat menguji koneksi Gemini.
+`GET /health` memeriksa apakah aplikasi lokal merespons. `chat_configured` menunjukkan bahwa layanan sudah memilih provider dan konteks konfigurasi tersedia. Permintaan chat menguji apakah Ollama atau Gemini benar-benar merespons. Pemilihan provider dilakukan di server melalui `CHAT_PROVIDER`. Kedua mode memakai format respons yang sama.
