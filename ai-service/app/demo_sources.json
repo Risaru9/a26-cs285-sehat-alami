@@ -10,5 +10,11 @@
     "title": "Definisi kunjungan ulang 30 hari",
     "version": "demo-v1",
     "text": "Kunjungan ulang dalam 30 hari berarti ada kunjungan selesai setelah tanggal acuan hingga 30 hari sesudahnya. Booking dan ketidakhadiran tidak dihitung sebagai kunjungan selesai. Jika masa pengamatan belum genap 30 hari dan belum ada kunjungan ulang, data belum cukup untuk menentukan label negatif."
+  },
+  {
+    "id": "demo-services",
+    "title": "Katalog dan jam layanan Sehat Alami",
+    "version": "demo-v1",
+    "text": "Katalog Sehat Alami memuat akupunktur tubuh, akupunktur wajah, akupunktur slimming, bekam, pijat, dan totok wajah. Profil mencantumkan jam layanan 08.00–21.00 WIB dan reservasi melalui WhatsApp. Home service tersedia sesuai konfirmasi admin."
   }
 ]

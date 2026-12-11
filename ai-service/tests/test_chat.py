@@ -47,6 +47,14 @@ class ChatTests(unittest.TestCase):
             result = http.post("/chat/answer", json={"topic": "booking_reminders"}).json()
         self.assertEqual((result["status"], result["sources"]), ("insufficient_context", []))
 
+    def test_answer_that_only_repeats_question_is_rejected(self):
+        self.models.generate_content.return_value.text = (
+            '{"answer":"Kapan dan di mana admin melihat pengingat booking", "source_ids":["demo-reminder"]}'
+        )
+        with TestClient(app) as http:
+            result = http.post("/chat/answer", json={"topic": "booking_reminders"}).json()
+        self.assertEqual((result["status"], result["sources"]), ("insufficient_context", []))
+
     def test_no_relevant_source_skips_generation(self):
         def mismatched_embedding(**request):
             if request["config"].task_type == "RETRIEVAL_QUERY":
@@ -75,6 +83,13 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["error"]["code"], "CHAT_UNAVAILABLE")
         self.assertNotIn("provider-detail", response.text)
+
+    def test_free_question_is_not_forwarded_to_gemini(self):
+        with TestClient(app) as http:
+            response = http.post("/chat/answer", json={"question": "Pengingat booking muncul kapan?"})
+        self.assertEqual(response.status_code, 503)
+        self.models.embed_content.assert_not_called()
+        self.models.generate_content.assert_not_called()
 
     def test_missing_key_leaves_health_available(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": ""}), TestClient(app) as http:

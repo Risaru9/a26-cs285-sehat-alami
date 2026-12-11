@@ -25,32 +25,39 @@ flowchart LR
 ## Chatbot RAG
 
 1. **Referensi.** Alur target memakai `knowledge_sources` untuk persetujuan referensi, `knowledge_documents` untuk versi dokumen, dan `knowledge_chunks` untuk potongan serta identitas vektor. `embedding_jobs` melacak proses indeks. Demo memakai referensi fiktif dan indeks FAISS di memori.
-2. **Pertanyaan.** Endpoint demo menerima pilihan topik dari daftar aplikasi. Saat diintegrasikan, Express memeriksa hak akses pengguna dan menyiapkan topik beserta agregat yang diperlukan. Perhitungan angka tetap dilakukan backend.
-3. **Retrieval dan jawaban.** Provider membuat embedding dokumen dan pertanyaan memakai model yang sama. FastAPI mencari dua potongan terdekat di FAISS, menyaring hasil dengan ambang kemiripan demo, lalu meminta provider menyusun jawaban JSON. FastAPI memeriksa bahwa ID sumber berasal dari hasil pencarian. Jika referensi kurang, responsnya `insufficient_context`. Ambang kemiripan perlu dikalibrasi kembali dengan referensi PIC untuk masing-masing model embedding.
+2. **Pertanyaan dan intent.** Mode Ollama menerima pertanyaan bebas. Model Main Quest versi awal memakai TF-IDF dan regresi logistik untuk menentukan intent. Keluhan pelayanan mendapat arahan ke PIC atau pemilik. Pertanyaan di luar konteks ditolak di FastAPI. Kedua respons ini selesai sebelum embedding dan generation. ID topik tetap tersedia untuk demo Ollama dan Gemini.
+3. **Retrieval dan jawaban.** Provider membuat embedding dokumen dan pertanyaan. FastAPI mencari potongan di FAISS, membatasi sumber ke intent yang sesuai, dan menyaring skor dengan ambang kemiripan demo. Qwen menyusun jawaban JSON dan FastAPI memeriksa ID sumbernya. Jika referensi kurang, responsnya `insufficient_context`. Saat integrasi, Express memeriksa hak akses dan menghitung agregat sebelum meneruskannya ke AI service.
 4. **Riwayat dan evaluasi.** ERD menyediakan `chat_sessions`, `chat_messages`, `ai_generations`, dan `integration_logs` untuk integrasi berikutnya. Simpan hanya konteks operasional yang diperlukan. Batasi log API pada status, durasi, dan ID permintaan. Identitas pasien serta teks klinis tetap berada di sistem rekam medis.
 
 ```mermaid
 sequenceDiagram
     participant FS as Web atau Swagger lokal
     participant API as FastAPI
+    participant C as Model intent
     participant E as Model embedding
     participant I as FAISS
     participant G as Model penulis jawaban
-    FS->>API: POST /chat/answer dengan ID topik
-    API->>E: Embedding pertanyaan yang diizinkan
-    E-->>API: Vektor pertanyaan
-    API->>I: Cari potongan referensi
-    I-->>API: Potongan dan skor
-    alt Referensi cukup
-        API->>G: Pertanyaan dan potongan sumber
-        G-->>API: Jawaban JSON dan ID sumber
-        API-->>FS: Jawaban dengan sumber yang lolos validasi
-    else Referensi tidak cukup
-        API-->>FS: insufficient_context
+    FS->>API: POST /chat/answer dengan pertanyaan bebas
+    API->>C: Klasifikasi intent di mode Ollama
+    C-->>API: Intent
+    alt Di luar konteks atau keluhan layanan
+        API-->>FS: Penolakan atau arahan ke petugas
+    else Booking, kunjungan ulang, atau informasi layanan
+        API->>E: Embedding pertanyaan
+        E-->>API: Vektor pertanyaan
+        API->>I: Cari referensi sesuai intent
+        I-->>API: Potongan dan skor
+        alt Referensi cukup
+            API->>G: Pertanyaan dan potongan sumber
+            G-->>API: Jawaban JSON dan ID sumber
+            API-->>FS: Jawaban dengan sumber yang lolos validasi
+        else Referensi kurang
+            API-->>FS: insufficient_context
+        end
     end
 ```
 
-Saat permintaan valid pertama, FastAPI membuat embedding referensi demo dan membangun indeks FAISS di memori. Mode `ollama` memakai Qwen3 Embedding 0.6B untuk pencarian dan Qwen2.5 1.5B Instruct sebagai penjawab bawaan pada host FastAPI. Mode `gemini` memakai API Google untuk kedua tahap. Kegagalan provider menghasilkan HTTP 503 dengan pesan umum. Format jawaban dan ID topik yang diterima sama pada kedua mode.
+Saat permintaan RAG pertama, FastAPI membuat embedding referensi demo dan membangun indeks FAISS di memori. Mode `ollama` memakai Qwen3 Embedding 0.6B untuk pencarian dan Qwen2.5 1.5B Instruct sebagai penjawab bawaan pada host FastAPI. Mode `gemini` memakai API Google untuk topik tetap. Kegagalan provider menghasilkan HTTP 503 dengan pesan umum. Tim perlu mengkalibrasi ambang intent dan kemiripan dengan referensi PIC sebelum integrasi.
 
 Untuk integrasi, FS dapat menjalankan web, FastAPI, dan Ollama pada mesin yang sama selama demo. Untuk penggunaan dari mesin lain, Express memanggil FastAPI melalui akses privat dengan otorisasi antarlayanan, dan Ollama tetap terikat ke loopback. Referensi PIC, agregat database, penyimpanan sesi, dan pengiriman ke web masih menjadi tahap integrasi. Untuk omzet, backend memerlukan data pembayaran aktual setelah ruang lingkupnya disetujui.
 

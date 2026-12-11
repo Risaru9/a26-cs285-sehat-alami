@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx2
@@ -44,18 +45,29 @@ class OllamaTests(unittest.TestCase):
             return httpx2.Response(404, json={"error": "local-model-missing"})
         if path == "/api/embed":
             self.assertEqual(payload["model"], OLLAMA_EMBED_MODEL)
-            vectors = [
-                [0, 0, 1] if self.no_match and text.startswith("Instruct:")
-                else ([1, 0, 0] if "pengingat" in text.lower() else [0, 1, 0])
-                for text in payload["input"]
-            ]
+            vectors = []
+            for text in payload["input"]:
+                if self.no_match and text.startswith("Instruct:"):
+                    vector = [0, 0, 0, 1]
+                elif "pengingat" in text.lower():
+                    vector = [1, 0, 0, 0]
+                elif "katalog" in text.lower():
+                    vector = [0, 0, 1, 0]
+                else:
+                    vector = [0, 1, 0, 0]
+                vectors.append(vector)
             return httpx2.Response(200, json={"embeddings": vectors})
         self.assertEqual(path, "/api/chat")
         self.assertEqual(payload["model"], OLLAMA_CHAT_MODEL)
         self.assertEqual(set(payload["format"]["required"]), {"answer", "source_ids"})
         context = json.loads(payload["messages"][1]["content"])
         source_ids = [source["id"] for source in context["references"]]
-        expected = "demo-reminder" if "pengingat" in context["question"] else "demo-return-metric"
+        if "pengingat" in context["question"].lower():
+            expected = "demo-reminder"
+        elif "katalog" in context["question"].lower():
+            expected = "demo-services"
+        else:
+            expected = "demo-return-metric"
         self.assertEqual(source_ids, [expected])
         return httpx2.Response(
             200,
@@ -117,3 +129,56 @@ class OllamaTests(unittest.TestCase):
             response = http.post("/chat/answer", json={"topic": "booking_reminders"})
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("Jawaban simulasi.", response.text)
+
+    def test_free_questions_route_three_intents_to_scoped_sources(self):
+        cases = [
+            ("Pengingat reservasi muncul berapa menit sebelum jadwal?", "booking", "demo-reminder"),
+            ("No-show masuk perhitungan kunjungan ulang nggak?", "kunjungan_ulang", "demo-return-metric"),
+            ("Apa saja jenis terapi yang ada di katalog Sehat Alami?", "informasi_layanan", "demo-services"),
+        ]
+        with TestClient(app) as http:
+            for question, intent, source_id in cases:
+                with self.subTest(question=question):
+                    response = http.post("/chat/answer", json={"question": question})
+                    self.assertEqual(response.status_code, 200)
+                    answer = response.json()
+                    self.assertEqual((answer["status"], answer["intent"]), ("answered", intent))
+                    self.assertEqual([source["id"] for source in answer["sources"]], [source_id])
+                    self.assertEqual(json.loads(self.requests[-1][1]["messages"][1]["content"])["question"], question)
+
+    def test_service_complaint_routes_to_human_guidance(self):
+        with TestClient(app) as http:
+            response = http.post(
+                "/chat/answer", json={"question": "Saya kecewa dengan pelayanan admin, mau lapor ke pemilik."}
+            )
+        self.assertEqual(response.status_code, 200)
+        answer = response.json()
+        self.assertEqual((answer["status"], answer["intent"], answer["sources"]), (
+            "handoff_required", "keluhan_layanan", [],
+        ))
+        self.assertIn("pemilik", answer["answer"])
+        self.assertFalse(self.requests)
+
+    def test_ten_out_of_scope_questions_are_refused_before_ollama(self):
+        questions = json.loads(Path(__file__).with_name("out_of_scope.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(set(questions)), 10)
+        with TestClient(app) as http:
+            for question in questions:
+                with self.subTest(question=question):
+                    response = http.post("/chat/answer", json={"question": question})
+                    self.assertEqual(response.status_code, 200)
+                    answer = response.json()
+                    self.assertEqual((answer["status"], answer["intent"], answer["sources"]), (
+                        "out_of_scope", "di_luar_konteks", [],
+                    ))
+                    self.assertTrue(answer["answer"].startswith("Maaf, "))
+        self.assertFalse(self.requests)
+
+    def test_free_question_rejects_blank_or_long_input(self):
+        with TestClient(app) as http:
+            for question in ("   ", "a" * 401):
+                with self.subTest(size=len(question)):
+                    response = http.post("/chat/answer", json={"question": question})
+                    self.assertEqual(response.status_code, 422)
+                    self.assertNotIn(question, response.text)
+        self.assertFalse(self.requests)

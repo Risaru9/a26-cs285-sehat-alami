@@ -3,7 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Lock
-from typing import Literal
+from typing import Annotated, Literal
 
 import faiss
 import httpx2
@@ -13,14 +13,35 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from google import genai
 from google.genai import errors, types
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from .intents import OUT_OF_SCOPE, classify_intent, train_intent
 from .providers import OLLAMA_CHAT_MODEL, ChatModels, GeminiModels, GroundedAnswer, OllamaModels
 
 
 QUESTIONS = {
     "booking_reminders": "Kapan dan di mana admin melihat pengingat booking?",
     "return_visit_metric": "Bagaimana definisi kunjungan ulang dalam 30 hari?",
+}
+TOPIC_SOURCES = {
+    "booking_reminders": "demo-reminder",
+    "return_visit_metric": "demo-return-metric",
+}
+INTENT_SOURCES = {
+    "booking": TOPIC_SOURCES["booking_reminders"],
+    "kunjungan_ulang": TOPIC_SOURCES["return_visit_metric"],
+    "informasi_layanan": "demo-services",
+}
+INTENT_REPLIES = {
+    OUT_OF_SCOPE: (
+        "out_of_scope",
+        "Maaf, saya hanya bisa membantu soal pengingat booking, kunjungan ulang, informasi layanan, "
+        "dan pengaduan layanan Sehat Alami.",
+    ),
+    "keluhan_layanan": (
+        "handoff_required",
+        "Silakan sampaikan keluhan pelayanan kepada PIC atau pemilik Sehat Alami melalui kanal resmi UMKM.",
+    ),
 }
 INSUFFICIENT = {
     "status": "insufficient_context",
@@ -30,9 +51,14 @@ INSUFFICIENT = {
 }
 
 
-class ChatRequest(BaseModel):
+class TopicRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     topic: Literal["booking_reminders", "return_visit_metric"]
+
+
+class QuestionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
 
 
 class RagService:
@@ -62,7 +88,7 @@ class RagService:
         faiss.normalize_L2(vectors)
         return vectors
 
-    def retrieve(self, question: str) -> list[dict]:
+    def retrieve(self, question: str, source_id: str) -> list[dict]:
         with self.index_lock:
             if self.index is None:
                 vectors = self.embed([source["text"] for source in self.sources])
@@ -72,17 +98,16 @@ class RagService:
         query = self.embed([question], query=True)
         if query.shape[1] != self.index.d:
             raise ValueError("Embedding dimensions do not match")
-        scores, positions = self.index.search(query, min(2, len(self.sources)))
+        scores, positions = self.index.search(query, len(self.sources))
         # shortcut: calibrate this demo threshold with labeled retrieval cases before integration.
         return [
             self.sources[position]
             for score, position in zip(scores[0], positions[0])
-            if position >= 0 and score >= 0.45
+            if position >= 0 and score >= 0.45 and self.sources[position]["id"] == source_id
         ]
 
-    def answer(self, topic: str) -> dict:
-        question = QUESTIONS[topic]
-        retrieved = self.retrieve(question)
+    def answer(self, question: str, source_id: str) -> dict:
+        retrieved = self.retrieve(question, source_id)
         if not retrieved:
             return INSUFFICIENT
         response = self.models.generate(
@@ -91,14 +116,18 @@ class RagService:
         if not response:
             return INSUFFICIENT
         result = GroundedAnswer.model_validate_json(response)
+        answer = result.answer.strip()
         by_id = {source["id"]: source for source in retrieved}
-        if not result.answer.strip() or not result.source_ids or any(
-            source_id not in by_id for source_id in result.source_ids
+        if (
+            not answer
+            or answer.rstrip("?.! ").casefold() == question.rstrip("?.! ").casefold()
+            or not result.source_ids
+            or any(source_id not in by_id for source_id in result.source_ids)
         ):
             return INSUFFICIENT
         return {
             "status": "answered",
-            "answer": result.answer.strip(),
+            "answer": answer,
             "sources": [
                 {key: by_id[source_id][key] for key in ("id", "title", "version")}
                 for source_id in dict.fromkeys(result.source_ids)
@@ -111,6 +140,7 @@ class RagService:
 async def lifespan(app: FastAPI):
     provider = os.getenv("CHAT_PROVIDER", "gemini").strip().lower()
     app.state.rag = None
+    app.state.intent_model = None
     if provider == "ollama":
         model = os.getenv("OLLAMA_CHAT_MODEL", OLLAMA_CHAT_MODEL).strip()
         if not model or model.lower().endswith((":cloud", "-cloud")):
@@ -119,6 +149,7 @@ async def lifespan(app: FastAPI):
             base_url="http://127.0.0.1:11434", timeout=httpx2.Timeout(60.0, connect=2.0),
             trust_env=False,
         ) as client:
+            app.state.intent_model = train_intent()
             app.state.rag = RagService(OllamaModels(client, model))
             yield
         return
@@ -147,7 +178,12 @@ app = FastAPI(title="Sehat Alami AI Service", lifespan=lifespan)
 async def invalid_request(_request: Request, _error: RequestValidationError):
     return JSONResponse(
         status_code=422,
-        content={"error": {"code": "INVALID_TOPIC", "message": "Pilih topik demo yang tersedia."}},
+        content={
+            "error": {
+                "code": "INVALID_TOPIC",
+                "message": "Kirim satu topik demo yang tersedia atau satu pertanyaan berisi 1–400 karakter.",
+            },
+        },
     )
 
 
@@ -157,13 +193,23 @@ def health(request: Request):
 
 
 @app.post("/chat/answer")
-def chat(request: Request, payload: ChatRequest):
+def chat(request: Request, payload: TopicRequest | QuestionRequest):
     service = request.app.state.rag
-    if service is not None:
-        try:
-            return service.answer(payload.topic)
-        except (errors.APIError, httpx2.HTTPError, ValueError):
-            pass
+    try:
+        if service is not None and isinstance(payload, TopicRequest):
+            return service.answer(QUESTIONS[payload.topic], TOPIC_SOURCES[payload.topic])
+        if (
+            service is not None
+            and isinstance(payload, QuestionRequest)
+            and request.app.state.intent_model is not None
+        ):
+            intent = classify_intent(request.app.state.intent_model, payload.question)
+            if intent in INTENT_REPLIES:
+                status, answer = INTENT_REPLIES[intent]
+                return {"status": status, "answer": answer, "sources": [], "is_simulated": True, "intent": intent}
+            return {**service.answer(payload.question, INTENT_SOURCES[intent]), "intent": intent}
+    except (errors.APIError, httpx2.HTTPError, ValueError):
+        pass
     return JSONResponse(
         status_code=503,
         content={
