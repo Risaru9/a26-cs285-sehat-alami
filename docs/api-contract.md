@@ -34,4 +34,18 @@ Untuk kesalahan, gunakan kode HTTP yang sesuai dan objek `error` dengan `code` s
 
 - Backend menghitung metrik dengan periode yang jelas, misalnya jumlah booking dan kunjungan selesai. Filter dan definisi metrik perlu kesepakatan FS dan DS.
 - Prediksi menerima fitur administratif dan tanggal acuan. Respons perlu membedakan skor dan kondisi data belum cukup.
-- Chatbot menerima pertanyaan operasional dan konteks yang lolos penyaringan, lalu mengembalikan jawaban beserta sumber atau keterangan bahwa bukti belum cukup. Kontrak detail disusun setelah contoh data dan referensi awal tersedia.
+
+## API chatbot lokal
+
+`POST /chat/answer` menerima salah satu dari dua format berikut.
+
+- `{"question":"Pengingat reservasi muncul berapa menit sebelum jadwal?"}` untuk pertanyaan bebas dengan `CHAT_PROVIDER=ollama`. Panjang setelah spasi awal dan akhir dibuang adalah 1–400 karakter. Gunakan pertanyaan simulasi.
+- `{"topic":"booking_reminders"}` atau `{"topic":"return_visit_metric"}` untuk topik tetap di mode Ollama atau Gemini.
+
+| HTTP | Bentuk hasil |
+| --- | --- |
+| 200 | Semua format memberi `answer`, `sources`, dan `is_simulated: true`. Status `answered` mencantumkan `id`, `title`, dan `version` sumber. Status `insufficient_context` berarti rujukan belum cukup. Pertanyaan bebas juga mengembalikan `intent` dan dapat menghasilkan `out_of_scope` atau `handoff_required` dengan sumber kosong. |
+| 422 | `error.code: INVALID_TOPIC` untuk topik tidak dikenal, pertanyaan kosong atau terlalu panjang, field tambahan, atau pengiriman kedua format bersamaan. |
+| 503 | `error.code: CHAT_UNAVAILABLE` untuk pertanyaan bebas di mode Gemini, konfigurasi belum lengkap, provider gagal, atau respons provider tidak valid. |
+
+`GET /health` memeriksa apakah aplikasi lokal merespons. `chat_configured` menunjukkan bahwa layanan sudah memilih provider dan konteks konfigurasi tersedia. Permintaan chat dengan topik RAG menguji apakah Ollama atau Gemini merespons. Pemilihan provider dilakukan di server melalui `CHAT_PROVIDER`. Lihat [daftar intent dan alurnya](../ai-service/README.md#klasifikasi-intent-main-quest).
