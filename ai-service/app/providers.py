@@ -6,7 +6,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 
-OLLAMA_CHAT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+OLLAMA_CHAT_MODEL = "qwen2.5:1.5b-instruct-q4_K_M"
 OLLAMA_EMBED_MODEL = "qwen3-embedding:0.6b"
 SYSTEM_INSTRUCTION = (
     "Jawab singkat dalam bahasa Indonesia hanya berdasarkan referensi simulasi. "

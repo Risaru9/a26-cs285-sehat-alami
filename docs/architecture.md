@@ -50,8 +50,8 @@ sequenceDiagram
     end
 ```
 
-Saat permintaan valid pertama, FastAPI membuat embedding referensi demo dan membangun indeks FAISS di memori. Mode `ollama` menggunakan Qwen3 Embedding 0.6B dan Qwen3 4B Instruct pada host FastAPI. Mode `gemini` memakai API Google untuk kedua tahap. Kegagalan provider menghasilkan HTTP 503 dengan pesan umum. Format jawaban dan ID topik yang diterima sama pada kedua mode.
+Saat permintaan valid pertama, FastAPI membuat embedding referensi demo dan membangun indeks FAISS di memori. Mode `ollama` memakai Qwen3 Embedding 0.6B untuk pencarian dan Qwen2.5 1.5B Instruct sebagai penjawab bawaan pada host FastAPI. Mode `gemini` memakai API Google untuk kedua tahap. Kegagalan provider menghasilkan HTTP 503 dengan pesan umum. Format jawaban dan ID topik yang diterima sama pada kedua mode.
 
 Untuk integrasi, FS dapat menjalankan web, FastAPI, dan Ollama pada mesin yang sama selama demo. Untuk penggunaan dari mesin lain, Express memanggil FastAPI melalui akses privat dengan otorisasi antarlayanan, dan Ollama tetap terikat ke loopback. Referensi PIC, agregat database, penyimpanan sesi, dan pengiriman ke web masih menjadi tahap integrasi. Untuk omzet, backend memerlukan data pembayaran aktual setelah ruang lingkupnya disetujui.
 
-Jika tim memilih Qwen sebagai penulis jawaban RAG, fitur generatif berbasis API proprietary untuk D7 perlu ditunjukkan secara terpisah. Kandidatnya adalah ringkasan dashboard melalui Gemini dari agregat yang sudah dihitung backend. Ringkasan itu masih rencana. Model prediksi kunjungan ulang yang dilatih tim juga tetap merupakan alur terpisah. Lihat [cara menjalankan dan menguji](../ai-service/README.md).
+Untuk penggunaan Qwen lokal, fitur generatif berbasis API proprietary untuk D7 perlu ditunjukkan secara terpisah. Kandidatnya adalah ringkasan dashboard melalui Gemini dari agregat yang sudah dihitung backend. Ringkasan itu masih rencana. Model prediksi kunjungan ulang yang dilatih tim juga merupakan alur terpisah. Lihat [cara menjalankan dan menguji](../ai-service/README.md).

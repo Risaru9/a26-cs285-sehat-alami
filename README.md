@@ -2,7 +2,7 @@
 
 Capstone Asah 2026 · Tim A26-CS285
 
-Sehat Alami adalah aplikasi internal praktik akupunktur untuk membantu admin mencatat booking, mencari riwayat pasien, dan menerima pengingat jadwal. Dashboard menampilkan aktivitas kunjungan dan prediksi kunjungan ulang. Chatbot Gemini + RAG mendukung pertanyaan operasional dengan metrik dan referensi nonklinis.
+Sehat Alami adalah aplikasi internal praktik akupunktur untuk membantu admin mencatat booking, mencari riwayat pasien, dan menerima pengingat jadwal. Dashboard menampilkan aktivitas kunjungan dan prediksi kunjungan ulang. Chatbot RAG mendukung pertanyaan operasional dengan metrik dan referensi nonklinis.
 
 ERD tim menjadi acuan untuk profil, booking, rekam medis, dan analisis. [Layanan chatbot](ai-service/README.md) bisa dijalankan secara lokal untuk dua topik operasional dengan referensi simulasi. Frontend, backend, integrasi database, dan model prediksi masih dalam rancangan.
 
@@ -11,7 +11,9 @@ ERD tim menjadi acuan untuk profil, booking, rekam medis, dan analisis. [Layanan
 | [Frontend](frontend/README.md) | React + Vite | FS · Arsyanda dan Muhammad |
 | [Backend](backend/README.md) | Node.js + Express + PostgreSQL | FS · Arsyanda dan Muhammad |
 | [Data Science](data-science/README.md) | Python + pandas | DS · Alen dan Revalina |
-| [AI Service](ai-service/README.md) | FastAPI + FAISS dengan mode Qwen lokal melalui Ollama atau mode Gemini API. scikit-learn direncanakan untuk prediksi. | AE · Rizal dan Kenzie |
+| [AI Service](ai-service/README.md) | FastAPI + FAISS. Mode Ollama memakai Qwen2.5 1.5B Instruct sebagai model penjawab bawaan. Mode Gemini API juga tersedia. scikit-learn direncanakan untuk prediksi. | AE · Rizal dan Kenzie |
+
+Lihat [hasil uji Qwen 1.5B dan 4B](ai-service/README.md#hasil-uji-model-lokal) untuk pengingat booking dan kunjungan ulang.
 
 ## Mulai bekerja
 

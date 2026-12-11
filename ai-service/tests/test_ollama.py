@@ -17,11 +17,11 @@ class OllamaTests(unittest.TestCase):
                 os.environ,
                 {
                     "CHAT_PROVIDER": "ollama",
-                    "OLLAMA_CHAT_MODEL": OLLAMA_CHAT_MODEL,
                     "GEMINI_API_KEY": "must-not-be-used",
                 },
             )
         )
+        os.environ.pop("OLLAMA_CHAT_MODEL", None)
         self.gemini = self.enterContext(patch("app.main.genai.Client"))
         self.ollama = httpx2.Client(
             base_url="http://127.0.0.1:11434", transport=httpx2.MockTransport(self.respond)
@@ -66,7 +66,7 @@ class OllamaTests(unittest.TestCase):
             },
         )
 
-    def test_local_flow_uses_two_models_and_reuses_index(self):
+    def test_local_flow_uses_default_model_and_reuses_index(self):
         with TestClient(app) as http:
             self.assertEqual(http.get("/health").json(), {"status": "ok", "chat_configured": True})
             for topic, source in [
