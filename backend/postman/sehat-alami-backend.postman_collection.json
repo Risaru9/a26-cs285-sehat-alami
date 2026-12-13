@@ -1,0 +1,370 @@
+{
+  "info": {
+    "_postman_id": "b035aca0-15e2-40ee-b772-6c8dad628209",
+    "name": "Sehat Alami Backend",
+    "description": "Collection API backend. Isi environment lokal; request yang mengubah data hanya gunakan pada database pengembangan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000" },
+    { "key": "access_token", "value": "" },
+    { "key": "patient_id", "value": "" },
+    { "key": "booking_id", "value": "" },
+    { "key": "medical_record_id", "value": "" },
+    { "key": "chat_session_id", "value": "" },
+    { "key": "booking_date", "value": "" },
+    { "key": "booking_time", "value": "10:00" },
+    { "key": "reference_date", "value": "" },
+    { "key": "date_from", "value": "" },
+    { "key": "date_to", "value": "" },
+    { "key": "username", "value": "" },
+    { "key": "password", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('access_token', pm.response.json().data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "List patients",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/patients"
+          }
+        },
+        {
+          "name": "Create synthetic test patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Contoh Pasien Uji\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/patients"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('patient_id', pm.response.json().data.patient.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get patient",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/patients/{{patient_id}}"
+          }
+        },
+        {
+          "name": "Get patient medical history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/patient-history/{{patient_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings and reminders",
+      "item": [
+        {
+          "name": "List bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/bookings"
+          }
+        },
+        {
+          "name": "Create booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patient_id}},\n  \"booking_date\": \"{{booking_date}}\",\n  \"booking_time\": \"{{booking_time}}\",\n  \"booking_source\": \"direct\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/bookings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('booking_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get booking",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/bookings/{{booking_id}}"
+          }
+        },
+        {
+          "name": "Reschedule booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_date\": \"{{booking_date}}\",\n  \"booking_time\": \"{{booking_time}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/bookings/{{booking_id}}/reschedule"
+          }
+        },
+        {
+          "name": "Update booking status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_status\": \"scheduled\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/bookings/{{booking_id}}/status"
+          }
+        },
+        {
+          "name": "Update attendance status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendance_status\": \"present\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/bookings/{{booking_id}}/attendance"
+          }
+        },
+        {
+          "name": "Upcoming reminders",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/booking-reminders/upcoming"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medical records",
+      "item": [
+        {
+          "name": "List medical records",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/medical-records?patient_id={{patient_id}}"
+          }
+        },
+        {
+          "name": "Create walk-in draft medical record",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patient_id}},\n  \"service_date\": \"{{booking_date}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/medical-records"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('medical_record_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get medical record",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/medical-records/{{medical_record_id}}"
+          }
+        },
+        {
+          "name": "Update draft medical record",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/medical-records/{{medical_record_id}}"
+          }
+        },
+        {
+          "name": "Validate incomplete draft cannot be completed",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/medical-records/{{medical_record_id}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Operational summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/dashboard/summary?date_from={{date_from}}&date_to={{date_to}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Data Science feature preparation",
+      "item": [
+        {
+          "name": "Calculate and persist patient features",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference_date\": \"{{reference_date}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/patient-features/{{patient_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat session history",
+      "item": [
+        {
+          "name": "List my chat sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/chat/sessions"
+          }
+        },
+        {
+          "name": "Create chat session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_title\": \"Ringkasan operasional\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/chat/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('chat_session_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my session messages",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/chat/sessions/{{chat_session_id}}/messages"
+          }
+        }
+      ]
+    }
+  ]
+}

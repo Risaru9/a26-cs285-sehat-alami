@@ -1,6 +1,9 @@
 # Kontrak API awal
 
-Status: usulan untuk tahap pertama. FS, DS, dan AE meninjau nama field, bentuk error, dan aturan akses sebelum implementasi.
+Status: rancangan tahap awal. Contoh booking dan format error di bagian ini
+belum menjadi kontrak implementasi aktif; gunakan
+[kontrak endpoint backend](./backend-api.md) untuk route dan payload yang
+benar-benar tersedia. Bagian riwayat pasien di bawah sesuai implementasi.
 
 | Operasi | Akses | Hasil |
 | --- | --- | --- |
@@ -35,3 +38,47 @@ Untuk kesalahan, gunakan kode HTTP yang sesuai dan objek `error` dengan `code` s
 - Backend menghitung metrik dengan periode yang jelas, misalnya jumlah booking dan kunjungan selesai. Filter dan definisi metrik perlu kesepakatan FS dan DS.
 - Prediksi menerima fitur administratif dan tanggal acuan. Respons perlu membedakan skor dan kondisi data belum cukup.
 - Chatbot menerima pertanyaan operasional dan konteks yang lolos penyaringan, lalu mengembalikan jawaban beserta sumber atau keterangan bahwa bukti belum cukup. Kontrak detail disusun setelah contoh data dan referensi awal tersedia.
+
+## Riwayat rekam medis pasien
+
+`GET /api/patient-history/{patient_id}`
+
+- Authentication: Bearer JWT.
+- Role: Admin.
+- Owner tidak diizinkan mengakses endpoint ini.
+- `patient_id` wajib berupa ID numerik positif dalam batas `BIGINT` PostgreSQL.
+
+Respons sukses:
+
+```json
+{
+  "status": "success",
+  "message": "Riwayat rekam medis pasien berhasil diambil",
+  "data": {
+    "patient": {},
+    "total_visits": 0,
+    "first_visit_date": null,
+    "last_visit_date": null,
+    "visits": []
+  }
+}
+```
+
+Respons kegagalan menggunakan format:
+
+```json
+{
+  "status": "failed",
+  "message": "Pesan kegagalan",
+  "errors": []
+}
+```
+
+Daftar kunjungan hanya memuat rekam medis berstatus `completed`, diurutkan dari tanggal pelayanan terbaru. Endpoint tidak mengubah status booking, kehadiran, atau rekam medis.
+
+## Kontrak implementasi backend saat ini
+
+Untuk route, field request/response, role, dashboard operasional, cara
+menjalankan backend, dan collection Postman, lihat
+[kontrak endpoint backend](./backend-api.md). Status serta prasyarat integrasi
+layanan Data Science dan AE/AI tercatat di [kontrak integrasi](./integrations.md).
