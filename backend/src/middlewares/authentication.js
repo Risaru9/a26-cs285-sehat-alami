@@ -1,17 +1,18 @@
 import jwt from 'jsonwebtoken';
 
 const authentication = (req, res, next) => {
+  const authorization = req.headers.authorization;
+
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return res.status(401).json({
+      status: 'failed',
+      message: 'Token autentikasi diperlukan',
+    });
+  }
+
+  const token = authorization.split(' ')[1];
+
   try {
-    const authorization = req.headers.authorization;
-
-    if (!authorization || !authorization.startsWith('Bearer ')) {
-      return res.status(401).json({
-        status: 'failed',
-        message: 'Token autentikasi diperlukan',
-      });
-    }
-
-    const token = authorization.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     req.user = {
@@ -19,7 +20,7 @@ const authentication = (req, res, next) => {
       role: decoded.role,
     };
 
-    next();
+    return next();
   } catch (error) {
     return res.status(401).json({
       status: 'failed',

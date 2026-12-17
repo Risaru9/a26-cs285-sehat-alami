@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import medicalHistoryModel from '../models/medicalHistoryModel.js';
-import pool from '../config/database.js';
+import medicalHistoryModel from '../src/models/medicalHistoryModel.js';
+import pool from '../src/config/database.js';
 
 const originalQuery = pool.query;
 

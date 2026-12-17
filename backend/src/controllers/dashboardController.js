@@ -24,27 +24,18 @@ class DashboardController {
       });
     }
 
-    try {
-      const summary = await dashboardModel.getSummary(value);
+    const summary = await dashboardModel.getSummary(value);
 
-      return res.status(200).json({
-        status: 'success',
-        message: 'Ringkasan operasional berhasil diambil',
-        data: {
-          period: value,
-          metrics: Object.fromEntries(
-            Object.entries(summary).map(([key, count]) => [key, Number(count)])
-          ),
-        },
-      });
-    } catch (error) {
-      console.error('Gagal mengambil ringkasan operasional:', error.message);
-
-      return res.status(500).json({
-        status: 'failed',
-        message: 'Terjadi kesalahan pada server',
-      });
-    }
+    return res.status(200).json({
+      status: 'success',
+      message: 'Ringkasan operasional berhasil diambil',
+      data: {
+        period: value,
+        metrics: Object.fromEntries(
+          Object.entries(summary).map(([key, count]) => [key, Number(count)])
+        ),
+      },
+    });
   }
 }
 

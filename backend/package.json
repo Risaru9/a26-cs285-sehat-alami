@@ -7,11 +7,12 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "create:admin": "node src/scripts/createAdmin.js",
-    "create:owner": "node src/scripts/createOwner.js",
+    "create:admin": "node scripts/createAdmin.js",
+    "create:owner": "node scripts/createOwner.js",
     "test": "node --test"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import medicalHistoryController from '../controllers/medicalHistoryController.js';
-import medicalRecordController from '../controllers/medicalRecordController.js';
-import patientController from '../controllers/patientController.js';
-import pool from '../config/database.js';
+import medicalHistoryController from '../src/controllers/medicalHistoryController.js';
+import medicalRecordController from '../src/controllers/medicalRecordController.js';
+import patientController from '../src/controllers/patientController.js';
+import pool from '../src/config/database.js';
 
 const originalQuery = pool.query;
 

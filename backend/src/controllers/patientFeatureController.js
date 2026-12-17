@@ -13,35 +13,26 @@ class PatientFeatureController {
       });
     }
 
-    try {
-      const feature = await patientFeatureModel.calculateAndSave({
-        patient_id: patientId,
-        reference_date: req.body.reference_date,
-      });
+    const feature = await patientFeatureModel.calculateAndSave({
+      patient_id: patientId,
+      reference_date: req.body.reference_date,
+    });
 
-      if (!feature) {
-        return res.status(404).json({
-          status: 'failed',
-          message: 'Pasien tidak ditemukan',
-        });
-      }
-
-      return res.status(200).json({
-        status: 'success',
-        message: 'Fitur administratif pasien berhasil dihitung',
-        data: {
-          ...feature,
-          minimum_visit_dates: minimumVisitDates,
-        },
-      });
-    } catch (error) {
-      console.error('Gagal menghitung fitur administratif pasien:', error.message);
-
-      return res.status(500).json({
+    if (!feature) {
+      return res.status(404).json({
         status: 'failed',
-        message: 'Terjadi kesalahan pada server',
+        message: 'Pasien tidak ditemukan',
       });
     }
+
+    return res.status(200).json({
+      status: 'success',
+      message: 'Fitur pasien berhasil dihitung',
+      data: {
+        ...feature,
+        minimum_visit_dates: minimumVisitDates,
+      },
+    });
   }
 }
 

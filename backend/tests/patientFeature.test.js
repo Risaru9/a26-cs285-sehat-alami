@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import patientFeatureModel from '../models/patientFeatureModel.js';
-import { calculatePatientFeatures } from '../services/patientFeatureService.js';
-import pool from '../config/database.js';
+import patientFeatureModel from '../src/models/patientFeatureModel.js';
+import { calculatePatientFeatures } from '../src/services/patientFeatureService.js';
+import pool from '../src/config/database.js';
 
 const originalConnect = pool.connect;
 

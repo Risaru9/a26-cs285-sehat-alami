@@ -45,7 +45,7 @@ PowerShell dari folder `backend/`:
 
 ```powershell
 $env:DB_INTEGRATION_TESTS = '1'
-npm test -- src/tests/database.integration.test.js
+npm test -- tests/database.integration.test.js
 Remove-Item Env:DB_INTEGRATION_TESTS
 ```
 

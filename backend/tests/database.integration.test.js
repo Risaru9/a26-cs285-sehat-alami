@@ -4,9 +4,9 @@ import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { test } from 'node:test';
-import app from '../app.js';
-import pool from '../config/database.js';
-import aiGenerationModel from '../models/aiGenerationModel.js';
+import app from '../src/app.js';
+import pool from '../src/config/database.js';
+import aiGenerationModel from '../src/models/aiGenerationModel.js';
 
 const enabled = process.env.DB_INTEGRATION_TESTS === '1';
 

@@ -4,8 +4,8 @@ import { after, test } from 'node:test';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import jwt from 'jsonwebtoken';
-import app from '../app.js';
-import pool from '../config/database.js';
+import app from '../src/app.js';
+import pool from '../src/config/database.js';
 
 process.env.JWT_SECRET = 'test-only-secret';
 
@@ -225,7 +225,7 @@ test('patient feature endpoint persists for Admin only and validates reference d
 test('Postman collection is valid JSON and includes the dashboard request', () => {
   const collection = JSON.parse(
     readFileSync(
-      new URL('../../postman/sehat-alami-backend.postman_collection.json', import.meta.url),
+      new URL('../postman/sehat-alami-backend.postman_collection.json', import.meta.url),
       'utf8'
     )
   );

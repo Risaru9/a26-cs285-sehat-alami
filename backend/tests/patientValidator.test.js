@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPatientSchema } from '../validators/patientValidator.js';
+import { createPatientSchema } from '../src/validators/patientValidator.js';
 
 test('patient creation requires a non-empty name and a valid date-only birth date', () => {
   assert.equal(createPatientSchema.validate({ name: '   ' }).error !== undefined, true);

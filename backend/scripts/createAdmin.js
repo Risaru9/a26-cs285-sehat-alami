@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
-import pool from '../config/database.js';
+import pool from '../src/config/database.js';
 
 dotenv.config();
 

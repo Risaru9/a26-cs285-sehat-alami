@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createBookingSchema } from '../validators/bookingValidator.js';
-import { createMedicalRecordSchema } from '../validators/medicalRecordValidator.js';
+import { createBookingSchema } from '../src/validators/bookingValidator.js';
+import { createMedicalRecordSchema } from '../src/validators/medicalRecordValidator.js';
 
 test('booking and service dates must be valid calendar dates without time offsets', () => {
   const booking = {

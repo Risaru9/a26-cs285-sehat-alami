@@ -4,6 +4,7 @@ import authentication from '../middlewares/authentication.js';
 import authorization from '../middlewares/authorization.js';
 import validateData from '../middlewares/validateData.js';
 import Joi from 'joi';
+import { sendMessageSchema } from '../validators/chatValidator.js';
 
 const router = express.Router();
 const createSessionSchema = Joi.object({
@@ -18,6 +19,11 @@ router.post(
   '/',
   validateData(createSessionSchema),
   chatSessionController.create.bind(chatSessionController)
+);
+router.post(
+  '/messages',
+  validateData(sendMessageSchema),
+  chatSessionController.sendMessage.bind(chatSessionController)
 );
 router.get(
   '/:sessionId/messages',

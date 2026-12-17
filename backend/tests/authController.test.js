@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { after, afterEach, test } from 'node:test';
-import authController from '../controllers/authController.js';
-import authModel from '../models/authModel.js';
+import authController from '../src/controllers/authController.js';
+import authModel from '../src/models/authModel.js';
 
 const originalLookup = authModel.getUserByUsername;
 const originalSecret = process.env.JWT_SECRET;

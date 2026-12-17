@@ -74,6 +74,24 @@ class ChatSessionModel {
 
     return result.rows[0] || null;
   }
+
+  async getSessionByIdAndUser({ session_id, user_id }) {
+    const result = await pool.query(
+      `
+        SELECT
+          id,
+          user_id,
+          session_title,
+          is_active
+        FROM chat_sessions
+        WHERE id = $1
+          AND user_id = $2
+      `,
+      [session_id, user_id]
+    );
+
+    return result.rows[0] || null;
+  }
 }
 
 export default new ChatSessionModel();

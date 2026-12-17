@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import bookingModel from '../models/bookingModel.js';
-import pool from '../config/database.js';
+import bookingModel from '../src/models/bookingModel.js';
+import pool from '../src/config/database.js';
 
 const originalConnect = pool.connect;
 

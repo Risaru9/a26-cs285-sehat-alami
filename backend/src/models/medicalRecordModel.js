@@ -1,37 +1,37 @@
 import pool from '../config/database.js';
 import { randomUUID } from 'node:crypto';
-
+import AppError from '../utils/AppError.js';
 
 const saveOneToOne = async (client, table, medicalRecordId, columns, data) => {
-    const fields = columns.join(', ');
-    const placeholders = columns.map((_, index) => `$${index + 2}`).join(', ');
-    const values = columns.map((column) => data[column] ?? null);
+  const fields = columns.join(', ');
+  const placeholders = columns.map((_, index) => `$${index + 2}`).join(', ');
+  const values = columns.map((column) => data[column] ?? null);
 
-    const updatedColumns = columns.filter((column) =>
-        Object.hasOwn(data, column)
-    );
+  const updatedColumns = columns.filter((column) =>
+    Object.hasOwn(data, column)
+  );
 
-    const updates = updatedColumns.map(
-        (column) => `${column} = EXCLUDED.${column}`
-    );
+  const updates = updatedColumns.map(
+    (column) => `${column} = EXCLUDED.${column}`
+  );
 
-    if (table !== 'medical_record_consents' && updates.length > 0) {
-        updates.push('updated_at = CURRENT_TIMESTAMP');
-    }
+  if (table !== 'medical_record_consents' && updates.length > 0) {
+    updates.push('updated_at = CURRENT_TIMESTAMP');
+  }
 
-    const conflictAction = updates.length > 0
-        ? `DO UPDATE SET ${updates.join(', ')}`
-        : 'DO NOTHING';
+  const conflictAction = updates.length > 0
+    ? `DO UPDATE SET ${updates.join(', ')}`
+    : 'DO NOTHING';
 
-    await client.query(
-        `
-        INSERT INTO ${table} (medical_record_id, ${fields})
-        VALUES ($1, ${placeholders})
-        ON CONFLICT (medical_record_id)
-        ${conflictAction}
-        `,
-        [medicalRecordId, ...values]
-    );
+  await client.query(
+    `
+      INSERT INTO ${table} (medical_record_id, ${fields})
+      VALUES ($1, ${placeholders})
+      ON CONFLICT (medical_record_id)
+      ${conflictAction}
+    `,
+    [medicalRecordId, ...values]
+  );
 };
 
 const saveTreatments = async (client, medicalRecordId, treatments) => {
@@ -146,19 +146,19 @@ class medicalRecordModel {
         const booking = bookingResult.rows[0];
 
         if (!booking || String(booking.patient_id) !== String(patient_id)) {
-          const error = new Error(
-            'Booking tidak ditemukan atau bukan milik pasien tersebut'
+          throw new AppError(
+            'Booking tidak ditemukan atau bukan milik pasien tersebut',
+            400,
+            'INVALID_BOOKING'
           );
-          error.statusCode = 400;
-          throw error;
         }
 
         if (booking.booking_status === 'cancelled') {
-          const error = new Error(
-            'Booking yang dibatalkan tidak dapat digunakan untuk rekam medis'
+          throw new AppError(
+            'Booking yang dibatalkan tidak dapat digunakan untuk rekam medis',
+            400,
+            'BOOKING_CANCELLED'
           );
-          error.statusCode = 400;
-          throw error;
         }
 
         const existingRecordResult = await client.query(
@@ -172,11 +172,11 @@ class medicalRecordModel {
         );
 
         if (existingRecordResult.rows.length > 0) {
-          const error = new Error(
-            'Booking sudah memiliki rekam medis'
+          throw new AppError(
+            'Booking sudah memiliki rekam medis',
+            409,
+            'MEDICAL_RECORD_ALREADY_EXISTS'
           );
-          error.statusCode = 409;
-          throw error;
         }
       }
 
@@ -266,9 +266,11 @@ class medicalRecordModel {
         error.code === '23505' &&
         error.constraint === 'medical_records_booking_id_key'
       ) {
-        const conflict = new Error('Booking sudah memiliki rekam medis');
-        conflict.statusCode = 409;
-        throw conflict;
+        throw new AppError(
+          'Booking sudah memiliki rekam medis',
+          409,
+          'MEDICAL_RECORD_ALREADY_EXISTS'
+        );
       }
 
       throw error;
@@ -408,6 +410,7 @@ class medicalRecordModel {
       evaluation,
       consent,
     } = input;
+
     const client = await pool.connect();
 
     try {
@@ -431,15 +434,16 @@ class medicalRecordModel {
       }
 
       if (existing.record_status !== 'draft') {
-        const error = new Error(
-          'Rekam medis yang sudah selesai tidak dapat diubah'
+        throw new AppError(
+          'Rekam medis yang sudah selesai tidak dapat diubah',
+          400,
+          'MEDICAL_RECORD_LOCKED'
         );
-        error.statusCode = 400;
-        throw error;
       }
 
       const updates = [];
       const updateValues = [];
+
       const editableFields = {
         service_date,
         service_id,
@@ -456,6 +460,7 @@ class medicalRecordModel {
 
       if (updates.length > 0) {
         updateValues.push(id);
+
         await client.query(
           `
             UPDATE medical_records
@@ -546,9 +551,11 @@ class medicalRecordModel {
       }
 
       if (record.record_status === 'completed') {
-        const error = new Error('Rekam medis sudah berstatus completed');
-        error.statusCode = 400;
-        throw error;
+        throw new AppError(
+          'Rekam medis sudah berstatus completed',
+          400,
+          'MEDICAL_RECORD_ALREADY_COMPLETED'
+        );
       }
 
       const completenessResult = await client.query(
@@ -590,11 +597,11 @@ class medicalRecordModel {
       if (!completeness.has_consent) missingSections.push('consent');
 
       if (missingSections.length > 0) {
-        const error = new Error(
-          `Rekam medis belum lengkap: ${missingSections.join(', ')}`
+        throw new AppError(
+          `Rekam medis belum lengkap: ${missingSections.join(', ')}`,
+          400,
+          'MEDICAL_RECORD_INCOMPLETE'
         );
-        error.statusCode = 400;
-        throw error;
       }
 
       const updateResult = await client.query(
@@ -604,7 +611,7 @@ class medicalRecordModel {
             record_status = 'completed',
             updated_at = CURRENT_TIMESTAMP
           WHERE id = $1
-          RETURNING id, record_code, record_status, updated_at
+          RETURNING id, record_code, patient_id, service_date::text AS service_date, record_status, updated_at
         `,
         [id]
       );

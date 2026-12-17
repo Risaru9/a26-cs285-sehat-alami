@@ -9,6 +9,8 @@ import medicalHistoryRoutes from './routes/medicalHistoryRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import patientFeatureRoutes from './routes/patientFeatureRoutes.js';
 import chatSessionRoutes from './routes/chatSessionRoutes.js';
+import notFoundHandler from './middlewares/notFoundHandler.js';
+import errorHandler from './middlewares/errorHandler.js';
 
 const app = express();
 
@@ -31,5 +33,8 @@ app.use('/api/patient-history', medicalHistoryRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/patient-features', patientFeatureRoutes);
 app.use('/api/chat/sessions', chatSessionRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

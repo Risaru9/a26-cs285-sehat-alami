@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import aiGenerationModel from '../models/aiGenerationModel.js';
-import pool from '../config/database.js';
+import aiGenerationModel from '../src/models/aiGenerationModel.js';
+import pool from '../src/config/database.js';
 
 const originalQuery = pool.query;
 

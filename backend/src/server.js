@@ -1,8 +1,9 @@
 import dotenv from 'dotenv';
-import app from './app.js';
-import pool from './config/database.js';
 
 dotenv.config();
+
+const { default: app } = await import('./app.js');
+const { default: pool } = await import('./config/database.js');
 
 const PORT = process.env.PORT || 5000;
 

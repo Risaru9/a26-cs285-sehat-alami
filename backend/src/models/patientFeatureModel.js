@@ -80,6 +80,31 @@ class PatientFeatureModel {
       client.release();
     }
   }
+
+  async calculateAndSaveForAll({ reference_date }) {
+    const patientsResult = await pool.query(
+      `
+        SELECT id
+        FROM patients
+        ORDER BY id
+      `
+    );
+
+    const results = [];
+
+    for (const patient of patientsResult.rows) {
+      const feature = await this.calculateAndSave({
+        patient_id: patient.id,
+        reference_date,
+      });
+
+      if (feature) {
+        results.push(feature);
+      }
+    }
+
+    return results;
+  }
 }
 
 export default new PatientFeatureModel();
