@@ -1,0 +1,37 @@
+.register-form {
+  margin-top: 30px;
+}
+
+.register-form .login-input + .login-input {
+  margin-top: 21px;
+}
+
+.register-form .login-role-switch {
+  margin-top: 28px;
+}
+
+.register-form .login-submit {
+  margin-top: 39px;
+}
+
+.register-form .login-signup {
+  margin-top: 9px;
+}
+
+.register-form .login-message {
+  margin-top: 5px;
+}
+
+.login-register {
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .register-form .login-role-switch {
+    margin-top: 24px;
+  }
+
+  .register-form .login-submit {
+    margin-top: 24px;
+  }
+}

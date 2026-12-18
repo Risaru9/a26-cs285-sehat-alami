@@ -19,7 +19,7 @@
 .page-header h1 {
   margin: 0 0 4px;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 30px;
   font-style: normal;
   font-weight: 400;
@@ -74,7 +74,7 @@
   border-radius: 9px;
   background: #f3e8d7;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 13px;
   font-weight: 400;
 }
@@ -123,7 +123,7 @@
 .history-side-header h2 {
   margin: 0;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 15px;
   font-weight: 400;
 }
@@ -193,13 +193,13 @@
 }
 
 .history-visit-copy strong {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 12px;
   font-weight: 400;
 }
 
 .history-visit-copy > span {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 9px;
 }
 
@@ -231,7 +231,7 @@
 
 .medical-detail-title h2 {
   margin: 0;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 18px;
   font-weight: 400;
 }
@@ -287,7 +287,7 @@
 
 .medical-document-brand h3 {
   margin: 0 0 3px;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 14px;
   font-weight: 400;
 }
@@ -327,7 +327,7 @@
 
 .medical-detail-section h3 {
   margin: 0 0 10px;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 12px;
   font-style: italic;
   font-weight: 400;
@@ -351,7 +351,7 @@
 
 .medical-detail-row dt,
 .medical-detail-row > span {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-style: italic;
 }
 
@@ -425,15 +425,30 @@
 .patient-list-heading h2 {
   margin: 0;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 13px;
   font-weight: 400;
 }
 
-.patient-list-heading > span {
+.patient-list-heading-link {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #db5b66;
-  font-size: 20px;
-  line-height: 1;
+  cursor: pointer;
+}
+
+.patient-list-heading-link:hover {
+  color: #493426;
+}
+
+.patient-list-heading-link:focus-visible {
+  outline: 2px solid #805d43;
+  outline-offset: 2px;
 }
 
 .patient-list {
@@ -454,7 +469,6 @@
   background: transparent;
   color: #17110e;
   text-align: left;
-  cursor: pointer;
 }
 
 .patient-item:hover {
@@ -471,6 +485,39 @@
   flex: 0 0 auto;
   color: #805d43;
   stroke-width: 2.4;
+}
+
+.patient-profile-link {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #805d43;
+  cursor: pointer;
+}
+
+.patient-profile-link:hover {
+  color: #493426;
+}
+
+.patient-item.selected .patient-profile-link,
+.patient-item.selected .patient-profile-link:hover {
+  color: #fff;
+}
+
+.patient-select {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .patient-item.selected .patient-avatar {
@@ -554,7 +601,7 @@
   border-radius: 8px;
   background: #805d43;
   color: #fff;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 10px;
   font-weight: 400;
   cursor: pointer;
@@ -632,7 +679,7 @@
 .history-entry h3 {
   margin: 2px 0 0;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 15px;
   font-weight: 400;
   white-space: normal;
@@ -641,7 +688,7 @@
 .visit-description h4 {
   margin: 2px 0 4px;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 12px;
   font-weight: 400;
 }
@@ -654,7 +701,7 @@
 }
 
 .visit-description strong {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-weight: 400;
   font-style: italic;
 }
@@ -670,7 +717,7 @@
 
 .profile-info h3 {
   margin: 0 0 14px;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 14px;
   font-weight: 400;
   white-space: nowrap;
@@ -692,7 +739,7 @@
 
 .profile-row dt,
 .profile-row > span {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .profile-row dd {
@@ -730,7 +777,7 @@
 }
 
 .profile-stat-card strong {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 11px;
   font-weight: 400;
 }
@@ -1023,7 +1070,7 @@
 .medical-record-heading h2 {
   margin: 0;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 18px;
   font-weight: 400;
 }
@@ -1108,7 +1155,7 @@
 }
 
 .wizard-step.current .wizard-step-label {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .wizard-content {
@@ -1136,7 +1183,7 @@
 .wizard-form-panel h3 {
   margin: 0 0 15px;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 12px;
   font-weight: 400;
 }
@@ -1166,7 +1213,7 @@
 }
 
 .wizard-field-label {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 9px;
   line-height: 1.25;
 }
@@ -1218,7 +1265,7 @@
   top: 50%;
   right: 10px;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 8px;
   transform: translateY(-50%);
 }
@@ -1249,7 +1296,7 @@
   margin-bottom: 9px;
   padding: 0;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 9px;
 }
 
@@ -1263,7 +1310,7 @@
   align-items: flex-start;
   gap: 6px;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 8px;
   line-height: 1.3;
 }

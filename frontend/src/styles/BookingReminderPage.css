@@ -1,0 +1,706 @@
+.main-content.reminder-booking-layout {
+  padding-right: 16px;
+}
+
+.booking-reminder-screen {
+  min-width: 0;
+  color: #493426;
+}
+
+.booking-reminder-header {
+  min-height: 67px;
+}
+
+.booking-reminder-header h1 {
+  font-size: 30px;
+}
+
+.booking-reminder-panels {
+  width: min(1000px, calc(100vw - 360px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin: 92px 0 30px 194px;
+}
+
+.booking-reminder-panels.with-all {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.booking-reminder-list-panel,
+.booking-reminder-notification-panel {
+  min-width: 0;
+  border: 1px solid #805d43;
+  border-radius: 9px;
+  background: #f3e8d7;
+}
+
+.booking-reminder-list-panel {
+  min-height: 385px;
+  padding: 14px 26px 26px;
+}
+
+.booking-reminder-list-heading {
+  min-height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.booking-reminder-list-heading h2,
+.booking-reminder-notification-panel h2 {
+  margin: 0;
+  color: #17110e;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.booking-reminder-list-heading button {
+  flex: 0 0 auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #d52d2d;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.booking-reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin-top: 44px;
+}
+
+.booking-reminder-all-panel {
+  min-width: 0;
+  min-height: 430px;
+  padding: 14px;
+  border: 1px solid #493426;
+  border-radius: 9px;
+  background: #f3e8d7;
+}
+
+.booking-reminder-all-heading {
+  min-height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.booking-reminder-all-heading h2 {
+  margin: 0;
+  color: #493426;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.booking-reminder-all-heading button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #493426;
+  cursor: pointer;
+}
+
+.booking-reminder-all-heading button:hover {
+  background: #dfceb4;
+}
+
+.booking-reminder-all-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.booking-reminder-all-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid #493426;
+  border-radius: 9px;
+  background: #fcf8f2;
+  color: #17110e;
+  font-family: 'League Spartan', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.booking-reminder-all-icon {
+  color: #805d43;
+  fill: #805d43;
+  stroke: #805d43;
+}
+
+.booking-reminder-all-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: #17110e;
+  line-height: 1.05;
+}
+
+.booking-reminder-all-copy .booking-reminder-date {
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 8px;
+}
+
+.booking-reminder-all-copy .booking-reminder-name {
+  font-size: 11px;
+}
+
+.booking-reminder-all-copy .booking-reminder-service {
+  gap: 7px;
+  margin-top: 2px;
+  font-size: 7px;
+}
+
+.booking-reminder-all-copy small {
+  margin-top: 3px;
+  font-size: 6px;
+}
+
+.booking-reminder-all-card .booking-reminder-status {
+  min-width: 50px;
+  padding: 6px;
+  font-size: 7px;
+  white-space: normal;
+}
+
+.booking-reminder-all-chevron {
+  color: #493426;
+}
+
+.booking-reminder-detail-view {
+  width: min(850px, calc(100vw - 340px));
+  margin: 25px 0 30px 215px;
+}
+
+.booking-reminder-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.booking-reminder-detail-heading button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #493426;
+  cursor: pointer;
+}
+
+.booking-reminder-detail-heading button:hover {
+  background: #f3e8d7;
+}
+
+.booking-reminder-detail-heading h2 {
+  margin: 0;
+  color: #493426;
+  font-family: 'Poppins', sans-serif;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.booking-reminder-detail-form {
+  width: calc(100% - 34px);
+  margin-left: 34px;
+  padding: 20px;
+  border: 1px solid #805d43;
+  border-radius: 10px;
+  background: #f3e8d7;
+}
+
+.booking-reminder-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  padding: 18px;
+  border: 1px solid #805d43;
+  border-radius: 9px;
+  background: #fcf8f2;
+}
+
+.booking-reminder-detail-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.booking-reminder-detail-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #493426;
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.booking-reminder-detail-field > input,
+.booking-reminder-detail-field > select,
+.booking-reminder-detail-duration {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #805d43;
+  border-radius: 8px;
+  outline: 0;
+  background: #fcf8f2;
+  color: #493426;
+  font-family: 'League Spartan', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.booking-reminder-detail-field > textarea {
+  min-height: 74px;
+  padding: 9px 10px;
+  border: 1px solid #805d43;
+  border-radius: 8px;
+  outline: 0;
+  background: #fcf8f2;
+  color: #493426;
+  font-family: 'League Spartan', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  resize: vertical;
+}
+
+.booking-reminder-detail-field input:disabled,
+.booking-reminder-detail-field select:disabled {
+  opacity: 1;
+}
+
+.booking-reminder-detail-duration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.booking-reminder-detail-duration input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.booking-reminder-detail-duration strong {
+  flex: 0 0 auto;
+  color: #17110e;
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.booking-reminder-detail-services {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #493426;
+}
+
+.booking-reminder-detail-services legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.booking-reminder-detail-services > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px 12px;
+}
+
+.booking-reminder-detail-services label {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: #493426;
+  font-family: 'League Spartan', sans-serif;
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.booking-reminder-detail-services input {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: #805d43;
+}
+
+.booking-reminder-detail-services input:disabled {
+  opacity: 1;
+}
+
+.booking-reminder-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.booking-reminder-edit-button,
+.booking-reminder-save-button {
+  min-width: 96px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #805d43;
+  border-radius: 8px;
+  font-family: 'League Spartan', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.booking-reminder-edit-button {
+  background: #fcf8f2;
+  color: #493426;
+}
+
+.booking-reminder-save-button {
+  background: #805d43;
+  color: #fff;
+}
+
+.booking-reminder-edit-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.booking-reminder-card {
+  width: 100%;
+  min-height: 109px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border: 1px solid #805d43;
+  border-radius: 11px;
+  background: #fcf8f2;
+  color: #17110e;
+  font-family: 'League Spartan', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.booking-reminder-card:hover,
+.booking-reminder-all-card:hover {
+  background: #f9f1e7;
+}
+
+.booking-reminder-card-icon {
+  color: #805d43;
+  fill: #805d43;
+  stroke: #805d43;
+}
+
+.booking-reminder-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: #17110e;
+  line-height: 1.05;
+}
+
+.booking-reminder-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+}
+
+.booking-reminder-name {
+  font-size: 15px;
+}
+
+.booking-reminder-service {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 9px;
+}
+
+.booking-reminder-copy small {
+  margin-top: 6px;
+  color: #6a625d;
+  font-size: 8px;
+}
+
+.booking-reminder-status {
+  min-width: 76px;
+  padding: 10px 8px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 9px;
+  font-style: italic;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.booking-reminder-status.soon {
+  border-color: #fa1717;
+  background: #ff8e8e;
+  color: #e42424;
+}
+
+.booking-reminder-status.later {
+  border-color: #ed8a12;
+  background: #f9bd74;
+  color: #c86a06;
+}
+
+.booking-reminder-status.complete {
+  border-color: #219a42;
+  background: #71e487;
+  color: #17662d;
+}
+
+.booking-reminder-notification-panel {
+  min-height: 293px;
+  padding: 17px 22px;
+}
+
+.booking-reminder-notification-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.booking-reminder-notification-panel h2 svg {
+  color: #805d43;
+  fill: #805d43;
+  stroke: #805d43;
+}
+
+.booking-reminder-notification-panel p {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 46px 0 0;
+  padding: 14px;
+  border: 1px solid #805d43;
+  border-radius: 11px;
+  background: #fcf8f2;
+  color: #17110e;
+  font-size: 16px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.booking-reminder-settings-button {
+  width: min(193px, 100%);
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 51px auto 0;
+  border-radius: 9px;
+  background: #805d43;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.booking-reminder-settings-button:hover {
+  background: #6f4f39;
+}
+
+@media (max-width: 1100px) {
+  .booking-reminder-panels {
+    width: calc(100vw - 315px);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    margin-left: 202px;
+  }
+
+  .booking-reminder-detail-view {
+    width: calc(100vw - 330px);
+    margin-left: 185px;
+  }
+
+  .booking-reminder-panels.with-all {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .booking-reminder-panels.with-all .booking-reminder-notification-panel {
+    grid-column: 1 / -1;
+  }
+
+  .booking-reminder-list-panel {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .main-content.reminder-booking-layout.sidebar-open,
+  .main-content.reminder-booking-layout.sidebar-closed {
+    padding: 20px 16px 28px;
+  }
+
+  .booking-reminder-panels {
+    width: 100%;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+    gap: 14px;
+    margin: 46px 0 28px;
+  }
+
+  .booking-reminder-detail-view {
+    width: 100%;
+    margin: 20px 0 25px;
+  }
+
+  .booking-reminder-panels.with-all {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .booking-reminder-list-panel {
+    padding: 14px;
+  }
+
+  .booking-reminder-card {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .booking-reminder-card-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .booking-reminder-status {
+    grid-column: 2;
+    justify-self: start;
+    padding: 6px 8px;
+  }
+
+  .booking-reminder-all-card {
+    grid-template-columns: 30px minmax(0, 1fr) auto 12px;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+
+  .booking-reminder-all-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .booking-reminder-notification-panel {
+    padding: 15px;
+  }
+
+  .booking-reminder-notification-panel p {
+    margin-top: 32px;
+    font-size: 14px;
+  }
+
+  .booking-reminder-settings-button {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 680px) {
+  .booking-reminder-header h1 {
+    font-size: 25px;
+  }
+
+  .booking-reminder-detail-form {
+    padding: 12px;
+  }
+
+  .booking-reminder-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 13px;
+  }
+
+  .booking-reminder-panels {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 28px;
+  }
+
+  .booking-reminder-panels.with-all {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-reminder-panels.with-all .booking-reminder-notification-panel {
+    grid-column: auto;
+  }
+
+  .booking-reminder-list-panel {
+    min-height: 0;
+  }
+
+  .booking-reminder-list {
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .booking-reminder-card {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .booking-reminder-status {
+    grid-column: auto;
+    justify-self: end;
+  }
+
+  .booking-reminder-all-panel {
+    min-height: 0;
+  }
+
+  .booking-reminder-notification-panel {
+    min-height: 250px;
+  }
+}

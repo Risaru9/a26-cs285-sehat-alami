@@ -2,7 +2,9 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   Bell,
+  ChevronRight,
   CircleUserRound,
+  FileText,
   MoreVertical,
   Pencil,
   Plus,
@@ -10,6 +12,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import MedicalRecordDetail from './MedicalRecordDetail';
 import '../styles/CustomerDataPage.css';
 
 const services = [
@@ -422,7 +425,7 @@ function CustomerForm({ customer, onCancel, onSave }) {
   );
 }
 
-function CustomerDetailPanel({ customer, onClose, onSave }) {
+function CustomerDetailPanel({ customer, visits = [], onClose, onSave, onOpenVisit }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(() => ({ ...customer }));
   const updateDraft = (event) => {
@@ -552,17 +555,67 @@ function CustomerDetailPanel({ customer, onClose, onSave }) {
               Simpan
             </button>
           </div>
+          <section className="customer-medical-history" aria-labelledby="customer-medical-history-title">
+            <h3 id="customer-medical-history-title">Riwayat Rekam Medis</h3>
+            <div className="customer-medical-history-list">
+              {visits.map((visit) => (
+                <button
+                  type="button"
+                  className="customer-medical-history-item"
+                  key={visit.id}
+                  onClick={() => onOpenVisit(visit)}
+                >
+                  <FileText size={17} aria-hidden="true" />
+                  <span>
+                    <strong>{visit.date}</strong>
+                    <span>{visit.treatment}</span>
+                    <small>{visit.complaint || 'Tidak ada keluhan'}</small>
+                  </span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              ))}
+              {visits.length === 0 && (
+                <p className="customer-medical-history-empty">Belum ada riwayat rekam medis.</p>
+              )}
+            </div>
+          </section>
         </form>
       </aside>
     </>
   );
 }
 
-function CustomerDataPage() {
-  const [customers, setCustomers] = useState(initialCustomers);
-  const [view, setView] = useState('list');
+function CustomerDataPage({
+  patients = [],
+  historyByPatient = {},
+  profilesByPatient = {},
+}) {
+  const customerRows = initialCustomers.map((customer) => {
+    const linkedPatientId = Number(customer.id.replace('C-', ''));
+    const patient = patients.find((item) => item.phone === customer.contact)
+      ?? patients.find((item) => item.id === linkedPatientId);
+    if (!patient) {
+      return customer;
+    }
+
+    const profile = profilesByPatient[patient.id] ?? {};
+    return {
+      ...customer,
+      name: patient.name,
+      contact: patient.phone,
+      address: profile.address || customer.address,
+      age: profile.age?.replace(' Tahun', '') || customer.age,
+    };
+  });
+  const requestedPhone = new URLSearchParams(window.location.search).get('phone');
+  const requestedCustomer = customerRows.find(
+    (customer) => customer.contact === requestedPhone,
+  );
+  const [customers, setCustomers] = useState(customerRows);
+  const [view, setView] = useState(requestedCustomer ? 'detail' : 'list');
   const [editingCustomerId, setEditingCustomerId] = useState(null);
-  const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+  const [selectedCustomerId, setSelectedCustomerId] = useState(requestedCustomer?.id ?? null);
+  const [selectedVisit, setSelectedVisit] = useState(null);
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [search, setSearch] = useState('');
   const [serviceFilter, setServiceFilter] = useState('');
@@ -581,6 +634,10 @@ function CustomerDataPage() {
   const pageCustomers = filteredCustomers.slice((currentPage - 1) * 5, currentPage * 5);
   const editingCustomer = customers.find((customer) => customer.id === editingCustomerId);
   const selectedCustomer = customers.find((customer) => customer.id === selectedCustomerId);
+  const linkedPatient = patients.find((patient) => patient.phone === selectedCustomer?.contact);
+  const selectedPatientVisits = linkedPatient
+    ? historyByPatient[linkedPatient.id] ?? []
+    : [];
   const uniqueDates = [...new Set(customers.map((customer) => customer.bookingDate))].sort();
 
   const startAddCustomer = () => {
@@ -591,12 +648,14 @@ function CustomerDataPage() {
   const startEditCustomer = (customer) => {
     setEditingCustomerId(customer.id);
     setSelectedCustomerId(customer.id);
+    setSelectedVisit(null);
     setActiveMenuId(null);
     setView('edit');
   };
 
   const startDetailCustomer = (customer) => {
     setSelectedCustomerId(customer.id);
+    setSelectedVisit(null);
     setActiveMenuId(null);
     setView('detail');
   };
@@ -648,20 +707,28 @@ function CustomerDataPage() {
     <div className="customer-data-screen">
       <PageHeader />
 
-      {(view === 'add' || view === 'edit') && (
-        <CustomerForm
-          key={view === 'edit' ? editingCustomerId : 'new-customer'}
-          customer={view === 'edit' ? editingCustomer : null}
-          onCancel={() => {
-            setView('list');
-            setEditingCustomerId(null);
-          }}
-          onSave={saveCustomer}
+      {selectedVisit && linkedPatient ? (
+        <MedicalRecordDetail
+          patient={linkedPatient}
+          visit={selectedVisit}
+          onBack={() => setSelectedVisit(null)}
         />
-      )}
+      ) : (
+        <>
+          {(view === 'add' || view === 'edit') && (
+            <CustomerForm
+              key={view === 'edit' ? editingCustomerId : 'new-customer'}
+              customer={view === 'edit' ? editingCustomer : null}
+              onCancel={() => {
+                setView('list');
+                setEditingCustomerId(null);
+              }}
+              onSave={saveCustomer}
+            />
+          )}
 
-      {(view === 'list' || view === 'detail') && (
-        <main className={`customer-list-content${view === 'detail' ? ' with-detail' : ''}`}>
+          {(view === 'list' || view === 'detail') && (
+            <main className={`customer-list-content${view === 'detail' ? ' with-detail' : ''}`}>
           <button
             type="button"
             className="customer-add-button"
@@ -731,14 +798,18 @@ function CustomerDataPage() {
             <CustomerDetailPanel
               key={selectedCustomer.id}
               customer={selectedCustomer}
+              visits={selectedPatientVisits}
               onClose={() => {
                 setSelectedCustomerId(null);
                 setView('list');
               }}
               onSave={saveDetailCustomer}
+              onOpenVisit={setSelectedVisit}
             />
           )}
-        </main>
+            </main>
+          )}
+        </>
       )}
     </div>
   );

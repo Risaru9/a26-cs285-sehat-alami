@@ -63,7 +63,7 @@ function MedicalRecordDetail({ patient, visit, onBack, onEdit }) {
           <h2>Detail Rekam Medis</h2>
         </div>
         <div className="medical-detail-actions">
-          <button type="button" onClick={onEdit}>Edit</button>
+          {onEdit && <button type="button" onClick={onEdit}>Edit</button>}
           <button type="button" onClick={() => window.print()}>Cetak</button>
         </div>
       </div>

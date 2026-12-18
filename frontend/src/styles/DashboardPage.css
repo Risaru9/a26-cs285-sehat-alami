@@ -38,7 +38,7 @@
 .dashboard-home-card h2 {
   margin: 0;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 15px;
   font-style: italic;
   font-weight: 400;
@@ -150,7 +150,7 @@
   flex-direction: column;
   align-items: center;
   color: #17110e;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 13px;
   font-style: italic;
 }
@@ -210,14 +210,21 @@
   font-size: 12px;
 }
 
-.dashboard-booking-heading button {
+.dashboard-booking-heading a {
   flex: 0 0 auto;
   padding: 2px 0;
-  border: 0;
-  background: transparent;
   color: #17110e;
   font-size: 8px;
-  cursor: pointer;
+  text-decoration: none;
+}
+
+.dashboard-booking-heading a:hover {
+  color: #db5b66;
+}
+
+.dashboard-booking-heading a:focus-visible {
+  outline: 2px solid #805d43;
+  outline-offset: 2px;
 }
 
 .dashboard-booking-list {
@@ -230,7 +237,7 @@
 .dashboard-booking-reminder {
   min-height: 75px;
   display: grid;
-  grid-template-columns: 39px minmax(0, 1fr) 12px;
+  grid-template-columns: 39px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 7px;
   padding: 7px 8px;
@@ -279,8 +286,22 @@
   white-space: nowrap;
 }
 
-.dashboard-booking-reminder > svg:last-child {
+.dashboard-reminder-detail-link {
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
   color: #17110e;
+  border-radius: 4px;
+}
+
+.dashboard-reminder-detail-link:hover {
+  color: #db5b66;
+}
+
+.dashboard-reminder-detail-link:focus-visible {
+  outline: 2px solid #805d43;
+  outline-offset: 2px;
 }
 
 .dashboard-bottom-grid {
@@ -334,7 +355,7 @@
 
 .dashboard-potential-table th {
   height: 49px;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 9px;
   font-weight: 400;
 }

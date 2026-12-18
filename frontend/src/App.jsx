@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   CalendarDays,
@@ -16,6 +16,10 @@ import SettingsPage from './components/SettingsPage';
 import PotentialCustomersPage from './components/PotentialCustomersPage';
 import DashboardPage from './components/DashboardPage';
 import CustomerDataPage from './components/CustomerDataPage';
+import LoginPage from './components/LoginPage';
+import RegisterPage from './components/RegisterPage';
+import BookingPage from './components/BookingPage';
+import BookingReminderPage from './components/BookingReminderPage';
 import DashboardLayout from './layouts/DashboardLayout';
 import './App.css';
 
@@ -141,6 +145,7 @@ const visitDateValue = (date) => {
 };
 
 function App() {
+  const [activePath, setActivePath] = useState(window.location.pathname);
   const [patientsData, setPatientsData] = useState(patients);
   const [historyByPatient, setHistoryByPatient] = useState(visitHistory);
   const [profilesByPatient, setProfilesByPatient] = useState(patientProfiles);
@@ -152,6 +157,26 @@ function App() {
   const [selectedVisit, setSelectedVisit] = useState(null);
   const [editingVisit, setEditingVisit] = useState(null);
   const [recordNotice, setRecordNotice] = useState('');
+
+  useEffect(() => {
+    const syncPath = () => setActivePath(window.location.pathname);
+    window.addEventListener('popstate', syncPath);
+    return () => window.removeEventListener('popstate', syncPath);
+  }, []);
+
+  const openCustomerProfile = (patient) => {
+    window.history.pushState(
+      {},
+      '',
+      `/pelanggan?phone=${encodeURIComponent(patient.phone)}`,
+    );
+    setActivePath('/pelanggan');
+  };
+
+  const openCustomerDirectory = () => {
+    window.history.pushState({}, '', '/pelanggan');
+    setActivePath('/pelanggan');
+  };
 
   const filteredPatients = patientsData.filter((patient) =>
     `${patient.name} ${patient.phone}`.toLowerCase().includes(search.toLowerCase()),
@@ -166,6 +191,30 @@ function App() {
       ? `record-detail-${selectedVisit.id}`
       : 'record-list';
 
+  if (window.location.pathname === '/login') {
+    return <LoginPage />;
+  }
+
+  if (window.location.pathname === '/register') {
+    return <RegisterPage />;
+  }
+
+  if (window.location.pathname === '/booking') {
+    return (
+      <DashboardLayout className="booking-layout" scrollToTopKey="booking-page">
+        <BookingPage />
+      </DashboardLayout>
+    );
+  }
+
+  if (window.location.pathname === '/pengingat-booking') {
+    return (
+      <DashboardLayout className="reminder-booking-layout" scrollToTopKey="booking-reminders">
+        <BookingReminderPage />
+      </DashboardLayout>
+    );
+  }
+
   if (window.location.pathname === '/dashboard') {
     return (
       <DashboardLayout className="dashboard-home-layout" scrollToTopKey="dashboard-page">
@@ -174,10 +223,14 @@ function App() {
     );
   }
 
-  if (window.location.pathname === '/pelanggan') {
+  if (activePath === '/pelanggan') {
     return (
       <DashboardLayout className="customer-layout" scrollToTopKey="customer-data">
-        <CustomerDataPage />
+        <CustomerDataPage
+          patients={patientsData}
+          historyByPatient={historyByPatient}
+          profilesByPatient={profilesByPatient}
+        />
       </DashboardLayout>
     );
   }
@@ -347,7 +400,15 @@ function App() {
 
             <div className="patient-list-heading">
               <h2>Data Pelanggan</h2>
-              <span aria-hidden="true">›</span>
+              <button
+                type="button"
+                className="patient-list-heading-link"
+                aria-label="Buka halaman Data Pelanggan"
+                title="Buka halaman Data Pelanggan"
+                onClick={openCustomerDirectory}
+              >
+                <ChevronRight size={17} aria-hidden="true" />
+              </button>
             </div>
 
             <div className="patient-list">
@@ -355,24 +416,36 @@ function App() {
                 const isSelected = patient.id === selectedPatient.id;
 
                 return (
-                  <button
-                    type="button"
+                  <div
                     className={`patient-item${isSelected ? ' selected' : ''}`}
                     key={patient.id}
-                    onClick={() => {
-                      setSelectedPatient(patient);
-                      setSelectedVisit(null);
-                      setActiveTab('history');
-                      setIsHistoryPanelOpen(false);
-                    }}
-                    aria-pressed={isSelected}
                   >
-                    <CircleUserRound className="patient-avatar" size={47} />
-                    <span className="patient-summary">
-                      <span className="patient-name">{patient.name}</span>
-                      <span className="patient-phone">{patient.phone}</span>
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      className="patient-profile-link"
+                      aria-label={`Buka data pelanggan ${patient.name}`}
+                      title={`Buka data pelanggan ${patient.name}`}
+                      onClick={() => openCustomerProfile(patient)}
+                    >
+                      <CircleUserRound className="patient-avatar" size={47} />
+                    </button>
+                    <button
+                      type="button"
+                      className="patient-select"
+                      onClick={() => {
+                        setSelectedPatient(patient);
+                        setSelectedVisit(null);
+                        setActiveTab('history');
+                        setIsHistoryPanelOpen(false);
+                      }}
+                      aria-pressed={isSelected}
+                    >
+                      <span className="patient-summary">
+                        <span className="patient-name">{patient.name}</span>
+                        <span className="patient-phone">{patient.phone}</span>
+                      </span>
+                    </button>
+                  </div>
                 );
               })}
               {filteredPatients.length === 0 && (

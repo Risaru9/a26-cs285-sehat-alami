@@ -2,6 +2,11 @@
   padding-right: 16px;
 }
 
+.main-content.customer-layout .page-header {
+  top: 0;
+  z-index: 1090;
+}
+
 .customer-data-screen {
   min-width: 0;
   color: #493426;
@@ -20,6 +25,8 @@
   column-gap: 27px;
   row-gap: 24px;
   align-items: start;
+  margin-top: 12px;
+  margin-bottom: 0;
   margin-left: 0;
 }
 
@@ -95,9 +102,9 @@
 
 .customer-detail-panel {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 1 / span 2;
   width: 100%;
-  height: 536px;
+  min-height: min(536px, calc(100vh - 140px));
   display: flex;
   flex-direction: column;
   padding: 20px 20px 16px;
@@ -111,13 +118,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 38px;
+  margin-bottom: 20px;
 }
 
 .customer-detail-panel-heading h2 {
   margin: 0;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 15px;
   font-style: italic;
   font-weight: 400;
@@ -137,14 +144,14 @@
 
 .customer-detail-panel-form {
   min-height: 0;
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
 }
 
 .customer-detail-panel-form .customer-form-panel {
   min-height: 0;
-  flex: 1;
+  flex: 0 0 auto;
   padding: 14px;
 }
 
@@ -218,6 +225,73 @@
   background: #fcf8f2;
 }
 
+.customer-medical-history {
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid #b89a7e;
+}
+
+.customer-medical-history h3 {
+  margin: 0 0 10px;
+  color: #493426;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.customer-medical-history-list {
+  max-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+
+.customer-medical-history-item {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #805d43;
+  border-radius: 7px;
+  background: #fcf8f2;
+  color: #493426;
+  text-align: left;
+  cursor: pointer;
+}
+
+.customer-medical-history-item:hover {
+  background: #fff;
+}
+
+.customer-medical-history-item > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.customer-medical-history-item strong {
+  font-size: 9px;
+}
+
+.customer-medical-history-item span span,
+.customer-medical-history-item small {
+  overflow: hidden;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-medical-history-empty {
+  margin: 0;
+  color: #6a625d;
+  font-size: 9px;
+}
+
 .customer-add-button {
   min-height: 47px;
   display: inline-flex;
@@ -228,7 +302,7 @@
   border-radius: 9px;
   background: #f3e8d7;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 13px;
   cursor: pointer;
 }
@@ -322,7 +396,7 @@
 
 .customer-table th {
   height: 38px;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 11px;
   font-weight: 400;
 }
@@ -516,7 +590,7 @@
 }
 
 .customer-detail-list dt {
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-style: italic;
 }
 
@@ -542,7 +616,7 @@
 .customer-form-heading h2 {
   margin: 0;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 19px;
   font-style: italic;
   font-weight: 400;
@@ -579,7 +653,7 @@
 .customer-form-panel > h3 {
   margin: 0 0 13px;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 13px;
   font-style: italic;
   font-weight: 400;
@@ -611,7 +685,7 @@
   display: block;
   margin-bottom: 7px;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 10px;
   font-style: italic;
 }
@@ -654,7 +728,7 @@
   align-items: flex-start;
   gap: 7px;
   color: #493426;
-  font-family: 'Lemon', serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 9px;
   font-style: italic;
   line-height: 1.1;
@@ -739,26 +813,17 @@
   }
 
   .customer-detail-backdrop {
-    position: fixed;
-    z-index: 1100;
-    inset: 0;
-    display: block;
-    padding: 0;
-    border: 0;
-    background: rgba(31, 23, 18, 0.3);
+    display: none;
   }
 
   .customer-detail-panel {
-    position: fixed;
-    z-index: 1101;
-    top: 50%;
-    left: 50%;
-    width: min(504px, calc(100vw - 32px));
-    height: min(700px, calc(100svh - 32px));
-    max-height: calc(100svh - 32px);
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: none;
     padding: 18px 16px 14px;
-    overflow-y: auto;
-    transform: translate(-50%, -50%);
+    overflow: visible;
+    transform: none;
   }
 
   .customer-detail-panel-heading {
@@ -779,10 +844,8 @@
   }
 
   .customer-detail-panel-actions {
-    position: sticky;
-    bottom: -14px;
+    position: static;
     padding: 9px 0 2px;
-    background: #f3e8d7;
   }
 }
 

@@ -23,10 +23,10 @@ const trendRanges = {
 };
 
 const bookingReminders = [
-  { status: 'Dalam 30 Menit', time: '08.00', name: 'Novita', treatment: 'Akupuntur' },
-  { status: '1 Jam Lagi', time: '09.30', name: 'Budi Susanto', treatment: 'Bekam' },
-  { status: 'Hari Ini', time: '11.00', name: 'Dewi Lestari', treatment: 'Akupuntur Tubuh' },
-  { status: 'Hari Ini', time: '13.30', name: 'Rudy Hartanto', treatment: 'Terapi Herbal' },
+  { id: 'reminder-novita', status: 'Dalam 30 Menit', time: '08.00', name: 'Novita', treatment: 'Akupuntur' },
+  { id: 'reminder-budi', status: '1 Jam Lagi', time: '09.30', name: 'Budi Susanto', treatment: 'Bekam' },
+  { id: 'reminder-dewi', status: 'Hari Ini', time: '11.00', name: 'Dewi Lestari', treatment: 'Akupuntur Tubuh' },
+  { id: 'reminder-rudy', status: 'Hari Ini', time: '13.30', name: 'Rudy Hartanto', treatment: 'Terapi Herbal' },
 ];
 
 const potentialCustomers = [
@@ -132,20 +132,15 @@ function PotentialDistributionCard() {
 }
 
 function BookingReminderCard() {
-  const [showAll, setShowAll] = useState(false);
-  const reminders = showAll ? bookingReminders : bookingReminders.slice(0, 2);
-
   return (
     <section className="dashboard-home-card dashboard-booking-card">
       <div className="dashboard-booking-heading">
         <h2>Pengingat Booking</h2>
-        <button type="button" onClick={() => setShowAll((current) => !current)}>
-          {showAll ? 'Tampilkan Sedikit' : 'Lihat Semua'}
-        </button>
+        <a href="/pengingat-booking">Lihat Semua</a>
       </div>
       <div className="dashboard-booking-list">
-        {reminders.map((reminder) => (
-          <article className="dashboard-booking-reminder" key={`${reminder.name}-${reminder.time}`}>
+        {bookingReminders.slice(0, 2).map((reminder) => (
+          <article className="dashboard-booking-reminder" key={reminder.id}>
             <Bell className="dashboard-reminder-icon" size={38} aria-hidden="true" />
             <div className="dashboard-reminder-copy">
               <strong>{reminder.status}</strong>
@@ -153,7 +148,14 @@ function BookingReminderCard() {
               <span>{reminder.name}</span>
               <small>{reminder.treatment}</small>
             </div>
-            <ChevronRight size={16} aria-hidden="true" />
+            <a
+              className="dashboard-reminder-detail-link"
+              href={`/pengingat-booking?reminder=${encodeURIComponent(reminder.id)}`}
+              aria-label={`Buka detail pengingat booking ${reminder.name}`}
+              title={`Buka detail pengingat booking ${reminder.name}`}
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </a>
           </article>
         ))}
       </div>
