@@ -1,0 +1,30 @@
+{
+  "catatan": "Nilai harapan ditulis tangan (bukan hasil kode). FS: seed rekam medis completed dengan service_date berikut, panggil POST /api/patient-features/{id} dengan reference_date, bandingkan.",
+  "feature_cases": [
+    {"id": "F01_tiga_tanggal", "visit_dates": ["2026-09-02","2026-09-12","2026-09-30"], "reference_date": "2026-10-05",
+     "expected": {"distinct_visit_count": 3, "days_since_last_visit": 5, "median_visit_interval_days": 14.0, "data_sufficient": true}},
+    {"id": "F02_dua_tanggal_belum_cukup", "visit_dates": ["2026-09-02","2026-09-19"], "reference_date": "2026-09-25",
+     "expected": {"distinct_visit_count": 2, "days_since_last_visit": 6, "median_visit_interval_days": 17.0, "data_sufficient": false}},
+    {"id": "F03_satu_tanggal", "visit_dates": ["2026-09-02"], "reference_date": "2026-09-10",
+     "expected": {"distinct_visit_count": 1, "days_since_last_visit": 8, "median_visit_interval_days": null, "data_sufficient": false}},
+    {"id": "F04_tanggal_sama_dihitung_satu", "visit_dates": ["2026-09-02","2026-09-02","2026-09-12","2026-09-30"], "reference_date": "2026-10-05",
+     "expected": {"distinct_visit_count": 3, "days_since_last_visit": 5, "median_visit_interval_days": 14.0, "data_sufficient": true}},
+    {"id": "F05_median_jeda_genap", "visit_dates": ["2026-09-01","2026-09-04","2026-09-10","2026-09-20","2026-09-24"], "reference_date": "2026-10-01",
+     "expected": {"distinct_visit_count": 5, "days_since_last_visit": 7, "median_visit_interval_days": 5.0, "data_sufficient": true},
+     "catatan": "Jeda 3,6,10,4 -> terurut 3,4,6,10 -> median 5.0 (rata-rata dua nilai tengah). Konfirmasi backend memakai interpolasi yang sama (percentile_cont)."},
+    {"id": "F06_acuan_sama_dengan_kunjungan_terakhir", "visit_dates": ["2026-09-02","2026-09-12","2026-09-30"], "reference_date": "2026-09-30",
+     "expected": {"distinct_visit_count": 3, "days_since_last_visit": 0, "median_visit_interval_days": 14.0, "data_sufficient": true}},
+    {"id": "F07_kunjungan_setelah_acuan_diabaikan", "visit_dates": ["2026-09-02","2026-09-12","2026-09-30","2026-10-20"], "reference_date": "2026-10-05",
+     "expected": {"distinct_visit_count": 3, "days_since_last_visit": 5, "median_visit_interval_days": 14.0, "data_sufficient": true},
+     "catatan": "PERLU KONFIRMASI FS: apakah backend hanya memakai service_date <= reference_date?"}
+  ],
+  "label_cases": [
+    {"id": "L01_kembali_15_hari", "visit_dates": ["2026-09-02","2026-09-12","2026-09-30","2026-10-15"], "reference_date": "2026-09-30", "observation_end": "2026-12-01", "expected": 1},
+    {"id": "L02_tepat_30_hari_positif", "visit_dates": ["2026-09-30","2026-10-30"], "reference_date": "2026-09-30", "observation_end": "2026-12-01", "expected": 1},
+    {"id": "L03_31_hari_negatif", "visit_dates": ["2026-09-30","2026-10-31"], "reference_date": "2026-09-30", "observation_end": "2026-12-01", "expected": 0},
+    {"id": "L04_negatif_30_hari_penuh", "visit_dates": ["2026-09-30"], "reference_date": "2026-09-30", "observation_end": "2026-12-01", "expected": 0},
+    {"id": "L05_batas_observasi_tepat", "visit_dates": ["2026-09-30"], "reference_date": "2026-09-30", "observation_end": "2026-10-30", "expected": 0},
+    {"id": "L06_belum_teramati", "visit_dates": ["2026-09-30"], "reference_date": "2026-09-30", "observation_end": "2026-10-15", "expected": null},
+    {"id": "L07_positif_walau_jendela_belum_penuh", "visit_dates": ["2026-09-30","2026-10-10"], "reference_date": "2026-09-30", "observation_end": "2026-10-15", "expected": 1}
+  ]
+}

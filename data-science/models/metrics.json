@@ -1,0 +1,70 @@
+{
+  "model_version": "regresi_logistik-20261208-s42",
+  "is_simulated": true,
+  "horizon_days": 30,
+  "fitur": [
+    "distinct_visit_count",
+    "days_since_last_visit",
+    "median_visit_interval_days"
+  ],
+  "observation_end": "2026-12-08",
+  "cutoff": "2026-09-30",
+  "step_days": 7,
+  "seed": 42,
+  "rentang_acuan": [
+    "2026-01-14",
+    "2026-11-28"
+  ],
+  "pelanggan_latih": 36,
+  "pelanggan_uji": 57,
+  "hasil": {
+    "pembanding_prior": {
+      "uji": {
+        "n": 293,
+        "positif": 22,
+        "negatif": 271,
+        "pr_auc": 0.0751,
+        "brier": 0.0695,
+        "f1@0.5": 0.0
+      }
+    },
+    "regresi_logistik": {
+      "uji": {
+        "n": 293,
+        "positif": 22,
+        "negatif": 271,
+        "pr_auc": 0.6704,
+        "brier": 0.0498,
+        "f1@0.5": 0.0
+      },
+      "uji_pelanggan_baru": {
+        "n": 93,
+        "positif": 22,
+        "negatif": 71,
+        "pr_auc": 0.6735,
+        "brier": 0.1566,
+        "f1@0.5": 0.0
+      }
+    },
+    "random_forest": {
+      "uji": {
+        "n": 293,
+        "positif": 22,
+        "negatif": 271,
+        "pr_auc": 0.4229,
+        "brier": 0.0552,
+        "f1@0.5": 0.2963
+      },
+      "uji_pelanggan_baru": {
+        "n": 93,
+        "positif": 22,
+        "negatif": 71,
+        "pr_auc": 0.4855,
+        "brier": 0.1643,
+        "f1@0.5": 0.2963
+      }
+    }
+  },
+  "model_terpilih": "regresi_logistik",
+  "alasan_pemilihan": "regresi_logistik dipilih karena PR-AUC tertinggi pada data uji yang sama (0.6704 vs 0.4229); Brier 0.0498 vs 0.0552."
+}
