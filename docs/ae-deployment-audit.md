@@ -41,3 +41,5 @@ Sumber checklist: Asah 2026 Checklist Tech Stack, tab Tech Stack – 3 LP, kolom
 5. Jalankan uji end-to-end online: login, undangan, route role, prediksi DS, Gemini asli, Qwen RAG, 10 uji di luar konteks, error provider, dan Swagger; lampirkan bukti tanpa data pasien atau key.
 
 Opsional: model tambahan dan kanal WhatsApp/Telegram. Penyelesaiannya tidak menghambat Main Quest.
+
+Uji ulang lokal setelah penguatan login: 34 tes backend termasuk PostgreSQL integrasi, 38 tes AE, build/lint frontend, dan 10 dari 10 pertanyaan di luar konteks lulus. Browser yang memakai sesi baru berhasil membaca 65 skor DS serta menggunakan Qwen RAG dan Gemini melalui chatbot. Dalam uji ulang dashboard, Gemini sempat timeout dan mengembalikan HTTP 503 dari provider. Statistik tetap tampil dengan `partial_answer`. Periksa stabilitas Gemini dan kuota pada host deployment.
