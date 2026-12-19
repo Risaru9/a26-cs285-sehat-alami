@@ -21,7 +21,7 @@ try {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: caCertificate
+  ssl: process.env.LOCAL_INTEGRATION_DB === 'true' && ['127.0.0.1','localhost'].includes(new URL(process.env.DATABASE_URL).hostname) ? false : caCertificate
     ? { ca: caCertificate, rejectUnauthorized: true }
     : { rejectUnauthorized: true },
   max: 5,

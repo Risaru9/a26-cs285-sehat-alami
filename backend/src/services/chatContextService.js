@@ -1,3 +1,4 @@
+import { periodSummaries, predictionSummary } from './operationalSummary.js';
 import chatContextModel from '../models/chatContextModel.js';
 
 class ChatContextService {
@@ -7,16 +8,21 @@ class ChatContextService {
       reminderSummary,
       visitSummary,
       serviceSummary,
+      periods, predictions,
     ] = await Promise.all([
       chatContextModel.getBookingSummary(),
       chatContextModel.getReminderSummary(),
       chatContextModel.getVisitSummary(),
       chatContextModel.getServiceSummary(),
+      periodSummaries(), predictionSummary(),
     ]);
 
     return {
       generated_at: new Date().toISOString(),
       timezone: 'Asia/Jakarta',
+      period_summaries: periods,
+      ...(predictions ? { predictions } : {}),
+      is_simulated: process.env.DATA_SOURCE_SIMULATED === 'true',
 
       bookings: {
         total_today: Number(bookingSummary.total_today),

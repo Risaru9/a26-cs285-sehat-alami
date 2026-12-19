@@ -54,6 +54,7 @@ class ChatSessionModel {
                 'sender_type', m.sender_type,
                 'message_content', m.message_content,
                 'citations', m.citations,
+                'metadata', jsonb_build_object('intent',m.metadata->'intent','ai_status',m.metadata->'ai_status','is_simulated',m.metadata->'is_simulated'),
                 'created_at', m.created_at
               )
               ORDER BY m.created_at, m.id

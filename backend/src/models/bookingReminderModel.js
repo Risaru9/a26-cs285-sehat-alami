@@ -77,10 +77,11 @@ class bookingReminderModel {
           b.booking_time,
           p.patient_code,
           p.name AS patient_name,
-          p.phone
+          p.phone, b.service_id, s.service_name, s.duration_minutes, s.price, b.complaint,b.booking_status,b.attendance_status
         FROM booking_reminders br
         JOIN bookings b ON b.id = br.booking_id
         JOIN patients p ON p.id = b.patient_id
+        LEFT JOIN services s ON s.id=b.service_id
         WHERE br.status = 'pending'
           AND br.scheduled_at >= CURRENT_TIMESTAMP
           AND br.scheduled_at <= CURRENT_TIMESTAMP + INTERVAL '24 hours'

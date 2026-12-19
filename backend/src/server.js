@@ -11,9 +11,9 @@ const startServer = async () => {
   try {
     await pool.query('SELECT 1');
 
-    console.log('Database Supabase berhasil terhubung');
+    console.log('Database PostgreSQL berhasil terhubung');
 
-    app.listen(PORT, () => {
+    app.listen(PORT, process.env.HOST || '0.0.0.0', () => {
       console.log(`Server berjalan pada port ${PORT}`);
     });
   } catch (error) {

@@ -31,7 +31,7 @@ class ChatMessageModel {
         session_id,
         sender_type,
         message_content,
-        citations ?? null,
+        citations == null ? null : JSON.stringify(citations),
         metadata ?? null,
       ]
     );

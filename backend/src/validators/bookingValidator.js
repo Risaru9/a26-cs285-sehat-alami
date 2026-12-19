@@ -20,6 +20,8 @@ export const createBookingSchema = Joi.object({
       'any.required': 'Jam booking wajib diisi',
     }),
 
+  complaint: Joi.string().max(2000).allow('',null),
+
   booking_source: Joi.string()
     .valid('whatsapp', 'direct')
     .allow(null, '')

@@ -9,13 +9,14 @@ import medicalHistoryRoutes from './routes/medicalHistoryRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import patientFeatureRoutes from './routes/patientFeatureRoutes.js';
 import chatSessionRoutes from './routes/chatSessionRoutes.js';
+import workspaceRoutes from './routes/workspaceRoutes.js';
 import notFoundHandler from './middlewares/notFoundHandler.js';
 import errorHandler from './middlewares/errorHandler.js';
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({limit: '2mb'}));
 
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -34,6 +35,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/patient-features', patientFeatureRoutes);
 app.use('/api/chat/sessions', chatSessionRoutes);
 
+app.use('/api', workspaceRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

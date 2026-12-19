@@ -1,0 +1,9 @@
+fastapi==0.165.2
+uvicorn==0.55.0
+google-genai==3.7.0
+faiss-cpu==1.16.1
+numpy==2.4.6
+pydantic==2.14.4
+httpx2==2.18.0
+python-dotenv==1.2.4
+scikit-learn==1.8.0

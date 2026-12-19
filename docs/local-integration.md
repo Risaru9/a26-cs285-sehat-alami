@@ -1,0 +1,32 @@
+# Integrasi lokal Sehat Alami
+
+Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, frontend `128a4b7` dengan UI yang sudah disepakati, DS `f0aa717`, dan AE dari branch lokal `feat/ai-chatbot-foundation`.
+
+## Menjalankan
+
+| Komponen | URL lokal | Keterangan |
+| --- | --- | --- |
+| React/Vite | http://127.0.0.1:5178 | UI terintegrasi |
+| Express | http://127.0.0.1:5103 | API aplikasi dan JWT |
+| FastAPI AE | http://127.0.0.1:8002 | Qwen 2.5 1.5B + RAG |
+| FastAPI DS | http://127.0.0.1:8003 | API prediksi dari tim DS |
+| PostgreSQL | 127.0.0.1:15433 | Database lokal khusus integrasi |
+| Ollama | http://127.0.0.1:11434 | Model lokal |
+
+1. Buat database PostgreSQL terpisah; jalankan `database/schema.sql` (schema public harus tersedia tepat sekali), kemudian `database/migrations/001_workspace_integration.sql`.
+2. Salin `backend/.env.example` ke `backend/.env`, isi DATABASE_URL, JWT_SECRET, AI_SERVICE_URL, PREDICTION_SERVICE_URL, PREDICTION_API_ENDPOINT dan PREDICTION_API_KEY. Gunakan `LOCAL_INTEGRATION_DB=true` hanya pada PostgreSQL loopback tanpa TLS. Atur REGISTRATION_CODE untuk registrasi akun internal.
+3. Dari root, jalankan `python backend/scripts/prepareDsSeed.py <path-json-lokal>`. Dari backend, set LOCAL_ACCOUNT_PASSWORD dan jalankan `node scripts/seedDataScience.mjs <path-json-lokal>`. Seed hanya berjalan bila tabel pasien kosong.
+4. Jalankan ulang model DS menggunakan perintah yang sudah ada pada README DS (tanpa `--real-data`), keluarkan artefak ke folder runtime terpisah. Jalankan DS dengan `PREDICTION_API_KEY` dan `MODEL_PATH` pada port 8003.
+5. Jalankan Ollama dengan Qwen 2.5 1.5B dan model embedding Qwen 3 0.6B, AE dengan `CHAT_PROVIDER=ollama` pada port 8002, backend dengan `npm start` (PORT=5103), dan frontend `npm run dev -- --host 127.0.0.1 --port 5178`.
+
+## Data dan perilaku
+
+- 299 kode pasien dan 546 kunjungan selesai pada 6 Januari–8 Desember 2026 berasal dari dataset simulasi DS di commit `f0aa717`. Nama ditampilkan sebagai kode pelanggan karena sumber tidak memberikan identitas pasien. Kolom yang kosong tetap kosong. Tidak ada booking historis yang dibuat dari transaksi kunjungan.
+- Skor dari layanan DS asli yang dilatih ulang dengan kode dan konfigurasi DS. Ada 65 pelanggan memenuhi minimum tiga tanggal kunjungan, 234 belum memenuhi. Prioritas sementara menggunakan 10% skor tertinggi (7 pelanggan), sampai ambang disepakati PIC/DS.
+- Backend menyediakan data operasional dan agregat bagi AI. Data rekam medis detail hanya dapat diakses Admin. Owner dapat membuka dashboard, potensi pelanggan, chat dan pengaturan.
+- Reminder adalah antrean di aplikasi, bukan pengiriman pesan WhatsApp. Panduan RAG dan hasil DS masih perlu persetujuan PIC sebelum produksi.
+- Ini instalasi lokal; demo Vercel yang sudah ada tetap merupakan preview UI terpisah.
+
+## Verifikasi
+
+Backend: 31 lulus, satu pengujian database opt-in dilewati. UI: diuji melalui browser untuk registrasi, autentikasi, daftar/edit pelanggan, tambah/reschedule booking, reminder, rekam medis selesai, profil, dashboard, skor DS, chat statistik, dan hak akses Owner. AE: 35 uji unit lulus; uji Qwen asli untuk ringkasan performa dan prioritas menghasilkan jawaban bersumber (34,9 detik pada laptop).

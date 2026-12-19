@@ -67,7 +67,8 @@ test('chat history is queried only within the authenticated user session', async
   assert.equal(res.response.statusCode, 404);
   assert.match(queryText, /s\.user_id = \$2/);
   assert.match(queryText, /m\.sender_type <> 'system'/);
-  assert.doesNotMatch(queryText, /m\.metadata/);
+  assert.match(queryText, /jsonb_build_object\('intent',m\.metadata->'intent','ai_status',m\.metadata->'ai_status','is_simulated',m\.metadata->'is_simulated'\)/);
+  assert.doesNotMatch(queryText, /'metadata',\s*m\.metadata/);
   assert.deepEqual(queryValues, ['44', '7']);
 });
 

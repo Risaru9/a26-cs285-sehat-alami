@@ -9,6 +9,7 @@ class bookingModel {
         booking_date,
         booking_time,
         booking_source,
+        complaint,
     }) {
         const bookingCode = `BK-${randomUUID()
             .slice(0, 8)
@@ -28,9 +29,9 @@ class bookingModel {
                         created_by,
                         booking_date,
                         booking_time,
-                        booking_source
+                        booking_source,complaint
                     )
-                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7,$8)
                     RETURNING
                         id,
                         booking_code,
@@ -52,6 +53,7 @@ class bookingModel {
                     booking_date,
                     booking_time,
                     booking_source || null,
+                    complaint || null,
                 ]
             );
 
@@ -121,6 +123,7 @@ class bookingModel {
             p.name AS patient_name,
             b.service_id,
             s.service_name,
+            s.duration_minutes, s.price, b.complaint,
             b.booking_date::text AS booking_date,
             b.booking_time,
             b.booking_status,
@@ -153,6 +156,7 @@ class bookingModel {
             p.address,
             b.service_id,
             s.service_name,
+            s.duration_minutes, s.price, b.complaint,
             b.created_by,
             u.name AS created_by_name,
             b.booking_date::text AS booking_date,

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Chat Operasional · Sehat Alami</title>
+    <link rel="stylesheet" href="/chat-assets/chat.css">
+    <script src="/chat-assets/chat.js" defer></script>
+</head>
+<body>
+    <main>
+        <header class="masthead">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">SA</span>
+                <span>Sehat Alami</span>
+            </div>
+            <a href="/docs">Dokumentasi API</a>
+        </header>
+
+        <section class="chat" aria-labelledby="chat-title">
+            <header class="chat-header">
+                <h1 id="chat-title">Chat operasional</h1>
+                <p>Tanya soal booking, kunjungan, potensi pelanggan, atau layanan Sehat Alami.</p>
+            </header>
+
+            <div class="conversation" id="conversation">
+                <div class="examples" id="examples">
+                    <p>Coba salah satu pertanyaan ini</p>
+                    <div class="example-list">
+                        <button type="button">Pengingat reservasi muncul berapa menit sebelum jadwal?</button>
+                        <button type="button">No-show masuk perhitungan kunjungan ulang nggak?</button>
+                        <button type="button">Berapa pelanggan yang datang pada bulan ini?</button>
+                        <button type="button">Berapa pelanggan berpotensi kembali dalam 30 hari?</button>
+                        <button type="button">Bandingkan performa booking bulan ini dan bulan lalu</button>
+                        <button type="button">Gimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?</button>
+                        <button type="button">Bandingkan performa bisnis bulan ini dan bulan lalu, termasuk rincian per layanan.</button>
+                        <button type="button">Apa saja jenis terapi yang ada di katalog Sehat Alami?</button>
+                    </div>
+                </div>
+                <div id="messages" role="log" aria-label="Percakapan"></div>
+                <p id="loading" class="loading" role="status" hidden>Asisten sedang memproses pertanyaan…</p>
+            </div>
+
+            <form id="composer" class="composer">
+                <label for="question">Pertanyaan</label>
+                <div class="input-row">
+                    <textarea id="question" name="question" rows="2" required maxlength="400"
+                        placeholder="Ketik pertanyaanmu…" aria-describedby="question-hint"></textarea>
+                    <button id="send" class="send" type="submit">Kirim</button>
+                </div>
+                <p id="question-hint">Demo lokal. Gunakan data fiktif. Maks. 400 karakter.</p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

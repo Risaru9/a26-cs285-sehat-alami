@@ -1,0 +1,466 @@
+/* Shared shell and component styling. Loaded after the screen styles. */
+.workspace-ui .main-content {
+  container: workspace / inline-size;
+  min-width: 0;
+  padding: 28px clamp(20px, 3vw, 40px) 36px;
+  margin: 0;
+}
+.workspace-ui .main-content > :is(.booking-screen, .booking-reminder-screen, .chatbot-screen, .customer-data-screen, .potential-screen, .settings-screen) {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+.workspace-ui .page-header {
+  position: static;
+  min-height: 0;
+  background: transparent;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 24px;
+  top: auto;
+}
+.workspace-ui .page-header h1 { font: 650 clamp(23px, 2.6vw, 32px)/1.2 Inter, "Segoe UI", sans-serif; letter-spacing: -.65px; white-space: normal; margin: 0 0 7px; }
+.workspace-ui .page-header p { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.5; }
+.workspace-ui .page-header-actions { position: static; flex-shrink: 0; gap: 9px; display: flex; }
+.workspace-ui .header-icon { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--paper); border-radius: 9px; color: var(--brown); }
+.workspace-ui .header-icon:hover { background: var(--cream); }
+.workspace-ui .header-icon svg { width: 21px; height: 21px; }
+.workspace-ui :is(h2,h3,h4,b,strong, label, button, input, select, textarea,th,td) { font-family: Inter,"Segoe UI",system-ui,sans-serif; }
+.workspace-ui :is(h2,h3,h4) { font-style: normal; }
+.workspace-ui button { cursor: pointer; }
+.workspace-ui button:disabled { cursor: not-allowed; }
+.workspace-ui :is(input,select,textarea) { font-size: 13px; color: var(--ink); }
+.workspace-ui :is(input,select,textarea):focus-visible { outline-offset: 2px; }
+.workspace-ui :is(input[type="checkbox"],input[type="radio"]) { accent-color: var(--brown); }
+
+/* Removing the previous viewport-dependent offsets makes every screen share the same fluid content area. */
+.workspace-ui .main-content :is(
+  .record-content, .medical-detail-page, .medical-record-page,
+  .booking-workspace, .booking-all-workspace, .booking-reminder-panels, .booking-reminder-detail-view,
+  .customer-list-content, .customer-form-content,
+  .potential-dashboard, .potential-list-page, .potential-detail-page, .potential-edit-page,
+  .settings-page
+) {
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+  margin: 20px auto 30px;
+}
+.workspace-ui .main-content:is(.sidebar-open,.sidebar-closed) :is(.booking-all-workspace.with-detail,.customer-list-content.with-detail) {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+.workspace-ui .main-content :is(.booking-form-shell,.booking-all-content-grid,.booking-reminder-detail-form) { width: 100%; margin-left: 0; margin-right: 0; }
+.workspace-ui .main-content :is(.medical-record-page, .booking-form-workspace, .customer-form-content, .settings-page, .booking-reminder-detail-view) { max-width: 1060px; }
+
+/* Panel surfaces and titles across booking, patients, medical records and settings. */
+.workspace-ui .main-content :is(
+  .patient-list-panel, .patient-detail-panel, .history-side-panel, .medical-record-wizard,
+  .medical-detail-document, .wizard-form-panel, .booking-calendar-panel, .booking-list-panel,
+  .booking-form-panel, .booking-all-panel, .booking-detail-panel, .booking-detail-form-panel,
+  .booking-reminder-list-panel, .booking-reminder-all-panel, .booking-reminder-notification-panel,
+  .booking-reminder-detail-form, .customer-list-card, .customer-form-panel, .customer-detail-panel,
+  .potential-kpi-card, .potential-distribution-card, .potential-dashboard-list,
+  .potential-list-page > .potential-table-frame, .potential-detail-document, .potential-edit-card,
+  .settings-card
+) {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #49342609;
+  min-width: 0;
+  color: var(--ink);
+}
+.workspace-ui .main-content :is(
+  .patient-list-panel h2,.patient-detail-panel h2,.history-side-header h2,.booking-list-heading h2,
+  .booking-form-panel h3,.booking-subheading h2,.booking-reminder-list-heading h2,
+  .booking-reminder-notification-panel h2,.booking-reminder-detail-heading h2,
+  .potential-kpi-card h2,.potential-distribution-card h2,.potential-list-heading h2,
+  .potential-list-page-heading h2,.potential-detail-heading h2,.potential-edit-heading h2,
+  .customer-list-card h2,.customer-form-panel h3,.medical-record-heading h2,.medical-detail-heading h2,
+  .settings-card h2
+) { font-weight: 650; font-size: 17px; line-height: 1.4; color: var(--ink); }
+.workspace-ui .main-content :is(.booking-list-panel,.booking-calendar-panel,.booking-reminder-list-panel,.booking-reminder-notification-panel,.settings-card,.patient-list-panel,.patient-detail-panel,.history-side-panel,.potential-dashboard-list,.potential-kpi-card,.potential-distribution-card) {
+  padding: 18px;
+}
+.workspace-ui .main-content :is(.booking-main-grid,.settings-panels,.booking-reminder-panels,.potential-overview,.record-panels) { gap: 18px; align-items: start; }
+.workspace-ui .main-content :is(.booking-card,.booking-reminder-card,.booking-reminder-all-card) {
+  background: #fcfaf6;
+  border: 1px solid #e8ded1;
+  border-radius: 11px;
+  box-shadow: none;
+}
+.workspace-ui .main-content :is(.booking-card,.booking-reminder-card,.booking-reminder-all-card):hover { background: #f5eee4; }
+.workspace-ui .main-content :is(.booking-card-meta,.booking-reminder-date,.booking-customer,.booking-reminder-name) { font-size: 14px; font-weight: 600; }
+.workspace-ui .main-content :is(.booking-service-meta,.booking-reminder-service,.booking-price-note,.booking-reminder-copy small,.booking-reminder-all-copy small) { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.workspace-ui .main-content .booking-status.confirmed { color: #3d6338; background: #e9f1e4; border-color: #c8ddbf; }
+.workspace-ui .main-content .booking-status.pending { color: #8a521c; background: #f8e8cf; border-color: #efd3ab; }
+.workspace-ui .main-content :is(.booking-status,.booking-reminder-status) { border-radius: 7px; font-size: 11px; padding: 6px 9px; min-height: 28px; height: auto; }
+.workspace-ui .main-content :is(.booking-calendar,.potential-chart,.potential-table-frame,.potential-table-inner) { background: #fcfaf6; border-color: var(--line); }
+.workspace-ui .main-content .booking-calendar { max-width: 480px; }
+.workspace-ui .main-content .booking-calendar-header h2 { color: var(--ink); font-size: 16px; font-weight: 600; }
+.workspace-ui .main-content .booking-calendar-day { font-size: 13px; min-height: 40px; }
+.workspace-ui .main-content .booking-calendar-day.selected { background: var(--brown); color: #fff; }
+.workspace-ui .main-content :is(.booking-calendar-days,.booking-weekdays) { border-color: var(--line); }
+.workspace-ui .main-content .booking-reminder-list-heading button { color: var(--brown); font-weight: 600; font-size: 12px; }
+
+.workspace-ui .main-content :is(
+  .add-record-button,.booking-add-button,.booking-save-button,.booking-reminder-save-button,
+  .customer-add-button,.customer-save-button,.settings-save,.wizard-save-button,.wizard-next-button,
+  .medical-detail-actions button,.potential-edit-actions button
+) { background: var(--brown); color: #fff; border: 1px solid var(--brown); border-radius: 9px; font-size: 13px; font-weight: 600; min-height: 42px; }
+.workspace-ui .main-content :is(
+  .add-record-button,.booking-add-button,.booking-save-button,.booking-reminder-save-button,
+  .customer-add-button,.customer-save-button,.settings-save,.wizard-save-button,.wizard-next-button
+):hover { background: #654630; }
+.workspace-ui .main-content :is(.booking-cancel-button,.settings-cancel,.customer-cancel-button,.wizard-prev-button) {
+  background: #fff; border: 1px solid #d9c8b5; border-radius: 9px; color: var(--ink);
+  font-size: 13px; font-weight: 500; min-height: 40px;
+}
+.workspace-ui .main-content :is(.booking-field,.booking-field > span,.booking-reminder-detail-field,.customer-field,.settings-field,.potential-edit-label,.wizard-field) { font-size: 13px; }
+.workspace-ui .main-content :is(.booking-field > input,.booking-field > textarea,.booking-field > select,
+  .booking-reminder-detail-field input,.booking-reminder-detail-field textarea,.booking-reminder-detail-field select,
+  .customer-field input,.customer-field select,.customer-field textarea,.settings-field input,.settings-field select,
+  .potential-edit-card input,.potential-edit-card select,.potential-edit-card textarea,
+  .wizard-field input,.wizard-field select,.wizard-field textarea,.booking-input-suffix) {
+  border: 1px solid #dfd3c5; background: #fcfaf7; border-radius: 8px;
+  font-size: 14px; color: var(--ink);
+}
+.workspace-ui .main-content :is(.booking-field > input,.booking-field > textarea,.booking-field > select,
+  .booking-reminder-detail-field input,.booking-reminder-detail-field select,
+  .customer-field input,.customer-field select,.settings-field input,.settings-field select,
+  .wizard-field input,.wizard-field select):not([type="radio"]):not([type="checkbox"]) { min-height: 40px; padding: 9px 12px; }
+.workspace-ui .main-content :is(.booking-field > textarea,.booking-reminder-detail-field textarea,.wizard-field textarea) { min-height: 76px; padding: 10px 12px; }
+.workspace-ui .main-content :is(.booking-form-grid,.booking-detail-form-grid,.booking-reminder-detail-grid,.customer-form-grid,.wizard-field-grid,.potential-edit-grid) { gap: 18px; }
+.workspace-ui .main-content :is(.booking-service-option,.booking-service-option span,.settings-notification small,.potential-detail-section dt,.potential-detail-section dd) { font-size: 12px; line-height: 1.5; }
+.workspace-ui .main-content .wizard-step-label { font-size: 11px; }
+.workspace-ui .main-content .wizard-step-number { width: 32px; height: 32px; font-size: 13px; }
+.workspace-ui .main-content .wizard-stepper::before { top: 16px; border-color: var(--line); }
+.workspace-ui .main-content .wizard-stepper { max-width: 680px; margin-bottom: 28px; }
+
+.workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) { width: 100%; font-size: 13px; color: var(--ink); }
+.workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) th { font-size: 12px; font-weight: 600; background: #f3e8d7; color: #695344; }
+.workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) :is(th,td) { font-size: 13px; line-height: 1.4; padding: 11px 8px; border-color: #eee7dd; }
+.workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) td { background: #fff; }
+.workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody tr:hover td { background: #f9f5ed; }
+.workspace-ui .main-content :is(.booking-table-wrap,.potential-table-scroll,.customer-table-wrap,.customer-table-scroll) { max-width: 100%; overflow-x: auto; border-radius: 9px; scrollbar-width: thin; }
+.workspace-ui .main-content :is(.potential-table-frame,.potential-table-inner) { width: 100%; max-width: 100%; }
+.workspace-ui .main-content .potential-score { background: #e9f1e4; color: #3d6338; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.workspace-ui .main-content :is(.potential-chart ul,.potential-chart li) { font-size: 12px; }
+.workspace-ui .main-content .potential-kpi-card > strong { font-size: 34px; font-weight: 650; line-height: 1.2; }
+.workspace-ui .main-content :is(.settings-notification strong,.settings-field > span) { font-size: 13px; font-weight: 550; }
+.workspace-ui .main-content :is(.settings-notification small,.timezone-field small) { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+@container workspace (max-width: 950px) {
+  .workspace-ui .main-content .record-panels.with-history-panel { grid-template-columns: minmax(190px,.75fr) minmax(0,1.3fr); }
+  .workspace-ui .main-content .record-panels.with-history-panel .history-side-panel { grid-column: 1 / -1; }
+  .workspace-ui .main-content .booking-reminder-panels.with-all { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace-ui .main-content .booking-reminder-panels.with-all .booking-reminder-notification-panel { grid-column: 1 / -1; }
+}
+@container workspace (max-width: 760px) {
+  .workspace-ui .main-content :is(.booking-main-grid,.booking-form-grid,.booking-detail-form-grid,.booking-reminder-panels,
+    .booking-reminder-panels.with-all,.booking-reminder-detail-grid,.customer-form-grid,.settings-panels,
+    .potential-overview,.potential-detail-grid,.potential-edit-grid) { grid-template-columns: minmax(0,1fr); }
+  .workspace-ui .main-content :is(.booking-all-content-grid.with-detail,.customer-list-content.with-detail) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .workspace-ui .main-content :is(.customer-detail-panel,.booking-detail-panel) { grid-column: 1; grid-row: auto; max-width: 100%; }
+  .workspace-ui .main-content :is(.booking-reminder-list-panel,.booking-reminder-notification-panel,.settings-card) { min-height: 0; }
+  .workspace-ui .main-content .record-panels { grid-template-columns: minmax(0,1fr); }
+  .workspace-ui .main-content .record-panels.with-history-panel { grid-template-columns: minmax(0,1fr); }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) { min-width: 560px; }
+}
+@container workspace (max-width: 480px) {
+  .workspace-ui .main-content :is(.booking-form-panel,.booking-calendar-panel,.booking-list-panel,.booking-reminder-list-panel,.booking-reminder-notification-panel,.settings-card,.medical-record-wizard,.potential-dashboard-list,.potential-kpi-card,.potential-distribution-card,.customer-list-card) { padding: 14px; }
+  .workspace-ui .main-content :is(.booking-filter-bar,.customer-filter-bar) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .workspace-ui .main-content :is(.booking-filter-bar,.customer-filter-bar) > * { flex: 1 0 100%; min-width: 0; }
+  .workspace-ui .main-content .wizard-field-grid { grid-template-columns: minmax(0,1fr); }
+  .workspace-ui .main-content .wizard-step-label { font-size: 9px; }
+  .workspace-ui .main-content .booking-card { gap: 8px; }
+  .workspace-ui .main-content .booking-card-icon { width: 24px; }
+  .workspace-ui .main-content .booking-reminder-card-icon { width: 28px; }
+}
+@media (max-width: 760px) {
+  .workspace-ui .main-content { padding: 72px 14px 24px; }
+  .workspace-ui .page-header { gap: 8px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+  .workspace-ui .page-header h1 { font-size: 25px; }
+  .workspace-ui .page-header p { font-size: 13px; }
+  .workspace-ui .page-header-actions { gap: 6px; margin-left: auto; }
+  .workspace-ui .header-icon { width: 35px; height: 35px; }
+  .workspace-ui .header-icon svg { width: 18px; height: 18px; }
+}
+
+
+/* Readability refinements for data-dense screens and interactive controls. */
+.dashboard-layout.workspace-ui > .main-content:is(.sidebar-open,.sidebar-closed) {
+  padding: 28px clamp(20px, 3vw, 40px) 36px;
+  margin: 0;
+}
+.workspace-ui .main-content :is(.patient-name,.patient-identity h2,.history-visit-copy strong) { font-size: 14px; font-weight: 600; }
+.workspace-ui .main-content :is(.patient-phone,.patient-identity p,.history-visit-copy span,.history-visit-copy small) { font-size: 12px; line-height: 1.45; }
+.workspace-ui .main-content .patient-detail-header { border-color: var(--line); margin: 0 -18px; padding: 0 18px 14px; gap: 10px; }
+.workspace-ui .main-content .patient-identity h2 { font-size: 17px; }
+.workspace-ui .main-content .history-button { min-height: 36px; padding: 8px 12px; font-size: 12px; font-weight: 600; }
+.workspace-ui .main-content .detail-tabs button { min-height: 36px; padding: 7px 12px; border-radius: 7px; font-size: 12px; }
+.workspace-ui .main-content .detail-tabs { gap: 6px; }
+.workspace-ui .main-content .patient-detail-body { background: #fcfaf6; border-color: var(--line); padding: 17px; }
+.workspace-ui .main-content .history-timeline { gap: 20px; }
+.workspace-ui .main-content .history-entry { grid-template-columns: 19px minmax(120px,.65fr) minmax(0,1.35fr); gap: 10px; min-height: 64px; }
+.workspace-ui .main-content .timeline-dot { width: 15px; height: 15px; border: 3px solid #e5d7c6; margin-top: 5px; }
+.workspace-ui .main-content .history-timeline::before { left: 7px; border-left: 2px solid #d4c2ad; }
+.workspace-ui .main-content .history-entry h3 { font-size: 13px; line-height: 1.5; font-weight: 550; }
+.workspace-ui .main-content .visit-description h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.workspace-ui .main-content .visit-description p { font-size: 12px; line-height: 1.55; margin: 3px 0; overflow-wrap: anywhere; }
+.workspace-ui .main-content .visit-description strong { font-weight: 600; }
+.workspace-ui .main-content :is(.profile-row dt,.profile-row dd,.profile-row > span,.profile-stat-card p,.profile-info p) { font-size: 12px; line-height: 1.5; }
+.workspace-ui .main-content :is(.patient-search,.customer-filter-bar,.booking-filter-bar) { border-color: #e2d6c7; border-radius: 10px; background: #fcfaf6; }
+.workspace-ui .main-content :is(.customer-filter-bar input,.customer-filter-bar select,.booking-search input,.booking-filter-select select) { font-size: 13px; height: auto; min-height: 35px; color: var(--ink); }
+.workspace-ui .main-content :is(.customer-table-frame,.booking-table-wrap) { border-color: var(--line); }
+.workspace-ui .main-content :is(.customer-table td small,.booking-table td small) { font-size: 11px; line-height: 1.4; margin-top: 4px; }
+.workspace-ui .main-content :is(.customer-pagination,.booking-table-footer,.potential-pagination) { font-size: 12px; color: var(--muted); }
+.workspace-ui .main-content :is(.customer-pagination button,.booking-pagination button,.potential-pagination button) { min-width: 32px; min-height: 32px; font-size: 12px; border-radius: 7px; }
+.workspace-ui .main-content :is(.customer-pagination button.active,.booking-pagination button.active,.potential-pagination button.active) { background: var(--brown); color: #fff; }
+.workspace-ui .main-content :is(.customer-more-button,.booking-row-menu-button,.potential-more-button) { min-height: 36px; min-width: 36px; border-radius: 7px; }
+.workspace-ui .main-content :is(.customer-more-button,.booking-row-menu-button,.potential-more-button):hover { background: var(--cream); }
+.workspace-ui .main-content :is(.customer-action-menu,.booking-row-menu,.potential-action-menu) { background: #fff; border-color: var(--line); border-radius: 9px; box-shadow: 0 8px 24px #4934261c; }
+.workspace-ui .main-content :is(.customer-action-menu,.booking-row-menu,.potential-action-menu) button { font-size: 12px; min-height: 35px; }
+.workspace-ui .main-content :is(.booking-list-heading button,.potential-list-heading button,.booking-reminder-settings-button,.settings-photo-control button) { font-size: 13px; font-weight: 600; color: var(--brown); }
+.workspace-ui .main-content :is(.booking-reminder-settings-button,.settings-photo-control button) { min-height: 40px; color: #fff; background: var(--brown); border-radius: 9px; }
+.workspace-ui .main-content .booking-reminder-status.soon { background: #f8e8cf; border-color: #efd3ab; color: #8a521c; }
+.workspace-ui .main-content .booking-reminder-status.later { background: #f3eee6; border-color: #e5d9c7; color: #695344; }
+.workspace-ui .main-content .booking-reminder-status.complete { background: #e9f1e4; border-color: #c8ddbf; color: #3d6338; }
+.workspace-ui .main-content .potential-toolbar label { width: auto; max-width: 100%; padding: 7px 10px; min-height: 42px; background: #fff; border-color: var(--line); gap: 8px; font-size: 12px; }
+.workspace-ui .main-content .potential-toolbar select { width: auto; max-width: 100%; font-size: 13px; }
+.workspace-ui .main-content .potential-kpi-card > b { background: #e9f1e4; border-color: #c8ddbf; color: #3d6338; min-height: 34px; font-size: 13px; padding: 6px 10px; }
+.workspace-ui .main-content .potential-donut { background: conic-gradient(#805d43 0 62.4%, #d5c0a6 62.4% 100%); }
+.workspace-ui .main-content .potential-donut::before { background: #fcfaf6; width: 69%; height: 69%; }
+.workspace-ui .main-content .potential-legend-negative { background: #d5c0a6; }
+.workspace-ui .main-content .settings-notification input { width: 42px; height: 24px; }
+.workspace-ui .main-content .settings-notification input::after { width: 18px; height: 18px; top: 2px; left: 2px; }
+.workspace-ui .main-content .settings-notification input:checked::after { transform: translateX(18px); }
+.workspace-ui .main-content .settings-card { min-height: 0; }
+.workspace-ui .main-content .settings-panels { align-items: stretch; }
+.workspace-ui .main-content .settings-field > span { line-height: 1.5; }
+@container workspace (max-width: 740px) {
+  .workspace-ui .main-content .patient-list-panel { max-height: none; min-height: 0; }
+  .workspace-ui .main-content .history-entry { grid-template-columns: 19px minmax(0,1fr); }
+  .workspace-ui .main-content .history-entry .visit-description { grid-column: 2; }
+  .workspace-ui .main-content .history-timeline::before { left: 7px; }
+}
+@container workspace (max-width: 540px) {
+  /* Layout turns table rows into readable labelled cards at phone widths. */
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) { display: block; min-width: 0; width: 100%; }
+  .workspace-ui .main-content :is(.customer-table-frame,.booking-table-wrap,.potential-table-scroll,.potential-table-frame,.potential-table-inner) {
+    border: 0; background: transparent; padding: 0; width: 100%; overflow: visible;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody { display: grid; gap: 11px; width: 100%; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody tr {
+    display: block; width: 100%; border: 1px solid #e6ddd0; border-radius: 10px;
+    padding: 12px; background: #fff; position: relative;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label] {
+    display: grid; grid-template-columns: minmax(88px, .7fr) minmax(0,1.3fr);
+    width: 100%; padding: 6px 0; gap: 4px 11px; border: 0; text-align: left; background: transparent; min-width: 0; font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label] > small { grid-column: 2; margin-top: 0; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label]::before {
+    content: attr(data-label); grid-row: 1; grid-column: 1; color: var(--muted); font-size: 11px; font-weight: 500;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Nama"] {
+    display: block; padding: 0 0 9px; margin-bottom: 5px; border-bottom: 1px solid #eee7dd;
+    color: var(--ink); font-size: 15px; font-weight: 600;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Nama"]::before { display: none; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Aksi"] { display: flex; justify-content: space-between; align-items: center; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Aksi"]::before { content: 'Tindakan'; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[colspan] { display: block; width: 100%; text-align: left; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tfoot,
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tfoot tr,
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tfoot td { display: block; width: 100%; }
+  .workspace-ui .main-content :is(.potential-pagination,.customer-pagination,.booking-table-footer) { flex-wrap: wrap; justify-content: flex-start; gap: 9px; }
+  .workspace-ui .main-content :is(.patient-list-panel,.patient-detail-panel) { padding: 14px; }
+  .workspace-ui .main-content .patient-detail-header { margin: 0; padding: 0 0 10px; }
+  .workspace-ui .main-content .detail-tabs button { padding: 7px 8px; }
+  .workspace-ui .main-content .patient-detail-body { padding: 12px; }
+}
+@media (max-width: 760px) {
+  .dashboard-layout.workspace-ui > .main-content:is(.sidebar-open,.sidebar-closed) {
+    height: auto; min-height: 100svh; overflow: visible; padding: 72px 14px 24px;
+  }
+}
+
+
+@container workspace (max-width: 540px) {
+  .workspace-ui .main-content :is(.customer-pagination,.booking-table-footer,.potential-pagination) {
+    width: 100%; min-width: 0; max-width: 100%; padding: 9px 0; flex-wrap: wrap; gap: 9px;
+  }
+  .workspace-ui .main-content :is(.customer-pagination,.booking-table-footer,.potential-pagination) > div { flex-wrap: wrap; max-width: 100%; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label] {
+    height: auto; min-height: 0; max-width: 100%; padding: 4px 0; line-height: 1.35;
+  }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Nama"] { padding-bottom: 9px; margin-bottom: 6px; }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) thead { clip-path: inset(50%); }
+  .workspace-ui .main-content :is(.customer-table,.booking-table,.potential-table) tbody td[data-label="Aksi"] { padding-top: 6px; }
+}
+
+
+/* Readable information and field labels in the detail and editing workflows. */
+.workspace-ui .main-content :is(.medical-detail-section,.potential-detail-section,.customer-form-panel,.booking-detail-form-panel) {
+  background: #fcfaf6; border: 1px solid #e3d7c9; border-radius: 11px; padding: 17px;
+}
+.workspace-ui .main-content :is(.medical-detail-section h3,.potential-detail-section h3,.wizard-form-panel h3,
+  .booking-detail-panel-heading h2,.customer-detail-panel-heading h2,.customer-form-panel > h3,.potential-edit-card h3) {
+  font-size: 15px; font-weight: 650; color: var(--ink); line-height: 1.45;
+}
+.workspace-ui .main-content :is(.medical-document-brand h3,.potential-document-header > div strong) { font-size: 15px; font-weight: 600; }
+.workspace-ui .main-content :is(.medical-document-brand p,.potential-document-header small) { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.workspace-ui .main-content :is(.medical-detail-row,.potential-detail-row) { grid-template-columns: minmax(0,.95fr) auto minmax(0,1fr); gap: 8px; }
+.workspace-ui .main-content :is(.medical-detail-row,.potential-detail-row) :is(dt,dd,span) {
+  font-family: inherit; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; color: var(--ink);
+}
+.workspace-ui .main-content :is(.medical-detail-row,.potential-detail-row) dt { color: var(--muted); }
+.workspace-ui .main-content :is(.medical-detail-section,.potential-detail-section) dl { gap: 7px; }
+.workspace-ui .main-content :is(.wizard-field-label,.customer-field > span,.potential-edit-card label > span,
+  .booking-detail-form-column .booking-field > span,.booking-detail-form-column .booking-services legend,
+  .customer-detail-form-grid label > span,.customer-detail-form-grid legend,.booking-reminder-detail-field > span) {
+  font: 500 13px/1.5 Inter,"Segoe UI",sans-serif;
+  color: var(--ink);
+}
+.workspace-ui .main-content :is(.customer-detail-panel,.customer-form-content) :is(input:not([type="radio"]):not([type="checkbox"]),textarea,select) {
+  min-height: 40px; font-size: 14px; padding: 9px 11px; line-height: 1.35; border-color: #dfd3c5; border-radius: 8px;
+}
+.workspace-ui .main-content :is(.customer-detail-form-grid,.customer-form-grid,.booking-detail-form-grid) :is(fieldset label, .booking-service-option) {
+  font-size: 12px; line-height: 1.4;
+}
+.workspace-ui .main-content .customer-detail-panel .customer-form-panel { box-shadow: none; }
+.workspace-ui .main-content :is(.customer-detail-panel-actions,.booking-detail-panel-actions,.booking-reminder-detail-actions,.potential-detail-actions,.potential-edit-actions,.wizard-actions) button {
+  min-height: 40px; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 550;
+}
+.workspace-ui .main-content :is(.customer-detail-panel-actions,.booking-detail-panel-actions,.booking-reminder-detail-actions,.potential-edit-actions) button[type="submit"] {
+  color: #fff; background: var(--brown); border: 1px solid var(--brown);
+}
+.workspace-ui .main-content :is(.medical-detail-heading,.potential-detail-heading,.potential-edit-heading) { flex-wrap: wrap; gap: 12px; }
+.workspace-ui .main-content :is(.booking-table-service,.customer-detail-history-card strong) { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.workspace-ui .main-content :is(.wizard-form-panel,.booking-detail-form-panel,.customer-form-panel) { box-shadow: none; }
+@container workspace (max-width: 760px) {
+  .workspace-ui .main-content :is(.wizard-two-panels,.medical-document-grid) { grid-template-columns: minmax(0,1fr); }
+}
+@container workspace (max-width: 540px) {
+  .workspace-ui .main-content :is(.medical-detail-document,.potential-detail-document) { padding: 14px; }
+  .workspace-ui .main-content :is(.medical-detail-section,.potential-detail-section) { padding: 12px; }
+  .workspace-ui .main-content :is(.medical-detail-row,.potential-detail-row) { grid-template-columns: minmax(95px,.85fr) auto minmax(0,1fr); gap: 6px; }
+  .workspace-ui .main-content :is(.medical-detail-row,.potential-detail-row) :is(dt,dd,span) { font-size: 12px; }
+  .workspace-ui .main-content .medical-document-header { flex-wrap: wrap; }
+  .workspace-ui .main-content .wizard-field-grid { grid-template-columns: minmax(0,1fr); }
+}
+
+
+/* Profile identity and refinements shared by the workspace. */
+.workspace-ui .main-content .settings-card.account-summary { padding: 0; }
+.workspace-ui .main-content .settings-card.account-panel { padding: 23px; }
+.workspace-ui .main-content .account-summary-head h2 { font-size: 19px; font-weight: 650; }
+.workspace-ui .main-content .account-panel-heading h2 { font-size: 17px; }
+.sidebar-user { color: var(--ink); text-decoration: none; border-radius: 8px; }
+.sidebar-user:hover .sidebar-user-info strong { text-decoration: underline; }
+.sidebar-user-avatar { overflow: hidden; }
+.sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.workspace-ui .main-content .booking-calendar-day { position: relative; }
+.workspace-ui .main-content .booking-calendar-day.has-booking::after {
+  content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  left: 50%; bottom: 5px; transform: translateX(-50%); background: #805d43;
+}
+.workspace-ui .main-content .booking-calendar-day.selected.has-booking::after { background: #fff; }
+.booking-calendar-legend { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 12px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.booking-legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #805d43; }
+.booking-legend-selected { width: 15px; height: 15px; border-radius: 50%; background: #805d43; margin-left: 6px; }
+.booking-list-title { min-width: 0; }
+.booking-list-title p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.workspace-ui .main-content .booking-clear-filter { border: 1px solid #dfd3c5; border-radius: 8px; background: #fcfaf6; color: #805d43; padding: 7px 11px; margin: 4px 0 10px; font-size: 12px; min-height: 34px; }
+.workspace-ui .main-content .booking-clear-filter:hover { background: #f3e8d7; }
+.workspace-ui .main-content .booking-card-icon { background: #f3e8d7; color: #805d43; border-radius: 10px; padding: 7px; width: 40px; height: 40px; }
+.chatbot-welcome { align-self: center; margin: auto; text-align: center; width: min(390px, 100%); padding: 23px 20px; }
+.chatbot-welcome-icon { display: grid; place-items: center; background: #f3e8d7; color: #805d43; border-radius: 16px; width: 63px; height: 63px; margin: 0 auto 15px; }
+.chatbot-welcome h2 { margin: 0 0 8px; color: #493426; font-weight: 650; font-size: 21px; }
+.chatbot-welcome p { margin: 0; color: #766459; font-size: 13px; line-height: 1.65; }
+.chatbot-answer-author { display: flex; color: #805d43; font-size: 12px; font-weight: 650; gap: 7px; align-items: center; margin-bottom: 9px; }
+.chatbot-answer > .chatbot-answer-text { margin: 0 0 12px; color: #493426; font-size: 14px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chatbot-loading { display: flex; align-items: flex-start; gap: 9px; }
+.chatbot-loading-dot { margin-top: 5px; width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: #805d43; animation: chatbotPulse 1.1s ease-in-out infinite; }
+@keyframes chatbotPulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+@container workspace (max-width: 470px) {
+  .workspace-ui .main-content .settings-card.account-panel { padding: 16px; }
+  .chatbot-welcome { padding: 18px 12px; }
+  .chatbot-welcome h2 { font-size: 18px; }
+  .chatbot-answer > .chatbot-answer-text { font-size: 13px; }
+  .workspace-ui .main-content .booking-card-icon { width: 32px; height: 32px; padding: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .chatbot-loading-dot { animation: none; } }
+
+
+.workspace-ui .main-content .booking-card-icon { fill: none; stroke: #805d43; stroke-width: 1.8; }
+
+/* Keep chat within the viewport. Only the conversation scrolls. */
+body:has(.dashboard-layout.chatbot-layout),
+body:has(.dashboard-layout.chatbot-layout) #root {
+  min-height: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+.dashboard-layout.workspace-ui.chatbot-layout {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.dashboard-layout.workspace-ui.chatbot-layout > .main-content {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 18px;
+}
+.chatbot-layout > .main-content > .demo-notice {
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+.workspace-ui .main-content.chatbot-layout > .chatbot-screen {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.workspace-ui .chatbot-screen > .page-header {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+.chatbot-screen > .chatbot-connection { flex: 0 0 auto; margin-bottom: 8px; }
+.chatbot-screen > .chatbot-page { flex: 1 1 0; min-height: 0; }
+.chatbot-messages > * { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .dashboard-layout.workspace-ui.chatbot-layout > .main-content:is(.sidebar-open,.sidebar-closed) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 62px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .workspace-ui .chatbot-screen > .page-header { gap: 8px; margin-bottom: 7px; }
+  .workspace-ui .chatbot-screen .page-header h1 { font-size: 23px; margin-bottom: 3px; }
+  .workspace-ui .chatbot-screen .page-header p { font-size: 11px; line-height: 1.35; }
+  .chatbot-layout > .main-content > .demo-notice { font-size: 11px; line-height: 1.35; padding: 6px 9px; margin-bottom: 8px; }
+  .chatbot-connection { font-size: 11px; gap: 5px; }
+  .chatbot-connection button { min-height: 29px; padding: 5px 8px; font-size: 11px; }
+  .chatbot-composer input { font-size: 16px; }
+}
+@media (max-height: 650px) {
+  .dashboard-layout.workspace-ui.chatbot-layout > .main-content { padding-top: 12px; padding-bottom: 10px; }
+  .workspace-ui .chatbot-screen > .page-header { margin-bottom: 5px; }
+  .chatbot-layout > .main-content > .demo-notice { padding: 5px 10px; margin-bottom: 6px; }
+}
+@media (max-height: 650px) and (max-width: 760px) {
+  .dashboard-layout.workspace-ui.chatbot-layout > .main-content:is(.sidebar-open,.sidebar-closed) { padding-top: 58px; }
+}

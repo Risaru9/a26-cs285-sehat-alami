@@ -9,6 +9,7 @@ class BookingController {
       booking_date,
       booking_time,
       booking_source,
+      complaint,
     } = req.body;
 
     const booking = await bookingModel.createBooking({
@@ -18,6 +19,7 @@ class BookingController {
       booking_date,
       booking_time,
       booking_source,
+      complaint,
     });
 
     return res.status(201).json({
