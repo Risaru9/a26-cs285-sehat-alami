@@ -33,3 +33,4 @@
 .live-quick-patient{grid-column:1/-1;padding:15px;border:1px solid #e6ddd0;border-radius:10px;background:#fcfaf6}
 .live-quick-patient h3{margin:0 0 10px;font-size:14px}
 .live-patient-add{align-self:flex-start;min-height:30px;padding:4px 8px}
+.prediction-warning{color:#825b21;background:#fff5e6;border:1px solid #e7d0a8;padding:11px 13px;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0 0}

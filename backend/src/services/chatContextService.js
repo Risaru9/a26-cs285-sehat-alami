@@ -1,8 +1,12 @@
-import { periodSummaries, predictionSummary } from './operationalSummary.js';
+import { periodSummaries, predictionSummary, wibToday } from './operationalSummary.js';
 import chatContextModel from '../models/chatContextModel.js';
+import { dateOnlySchema } from '../validators/commonValidator.js';
 
 class ChatContextService {
-  async getOperationalContext() {
+  async getOperationalContext(question = '') {
+    const dates = question.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
+    const referenceDate = dates.length === 1 && /\b(?:prediksi|potensi|potensial|berpotensi|skor|prioritas tindak lanjut)\b/i.test(question)
+      && !dateOnlySchema.validate(dates[0]).error && dates[0] <= wibToday() ? dates[0] : undefined;
     const [
       bookingSummary,
       reminderSummary,
@@ -14,7 +18,7 @@ class ChatContextService {
       chatContextModel.getReminderSummary(),
       chatContextModel.getVisitSummary(),
       chatContextModel.getServiceSummary(),
-      periodSummaries(), predictionSummary(),
+      periodSummaries(), predictionSummary(referenceDate),
     ]);
 
     return {

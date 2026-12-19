@@ -7,6 +7,7 @@ import { getAuth, pendingKey } from '../chatApi';
 import { useAccountPreferences } from '../accountPreferences';
 import { useResource,todayWib,formatDate } from '../workspaceApi';
 import '../styles/DashboardPage.css';
+import '../styles/LiveWorkspace.css';
 
 const trendRanges={'7 Hari Terakhir':7,'30 Hari Terakhir':30,'90 Hari Terakhir':90};
 function chartData(rows) {
@@ -43,7 +44,7 @@ function SummaryCards({ trend, range, metrics, predictions }) {
     { label: 'Kunjungan pada grafik', value: fmt.format(trend.values.reduce((sum, value) => sum + value, 0)), detail: range, icon: Activity, tone: 'sand' },
     { label: 'Booking terjadwal', value: metrics?.scheduled_bookings??'—', detail: range, icon: CalendarDays, tone: 'cream' },
     { label: 'Booking tidak hadir', value: metrics?.absent_bookings??'—', detail: range, icon: BellRing, tone: 'amber' },
-    { label: 'Pelanggan dianalisis', value: predictions?.evaluated??'—', detail: 'Prediksi 30 hari', icon: Users, tone: 'green' },
+    { label: 'Skor prediksi tersedia', value: predictions?.evaluated??'—', detail: 'Prediksi 30 hari', icon: Users, tone: 'green' },
   ];
   return (
     <section aria-label="Ringkasan operasional" className="overview-stats">
@@ -126,31 +127,33 @@ function VisitTrendCard({ range, onRangeChange, trend, fromDate, toDate }) {
 function PotentialCard({predictions}) {
   const samplePotential={total:predictions?.evaluated??0,potential:predictions?.potential??0};
   const samplePotentialRate=samplePotential.total?samplePotential.potential/samplePotential.total*100:0;
-  const potentialCustomers=(predictions?.patients||[]).filter(x=>x.potential_customer).slice(0,3).map(x=>({name:x.name,score:(x.return_probability*100).toFixed(1)+'%',reason:x.prediction_reason||'Skor model'}));
+  const potentialCustomers=(predictions?.patients||[]).filter(x=>x.potential_customer).slice(0,3).map(x=>({id:x.id,name:x.name,score:(x.return_probability*100).toFixed(2)+'%',reason:x.prediction_reason||'Skor model'}));
 
   return (
     <section className="overview-card potential-card" aria-labelledby="potential-title">
       <div className="overview-card-heading">
         <div>
           <h2 id="potential-title">Potensi pelanggan</h2>
-          <p>Distribusi dan pelanggan yang dapat ditindaklanjuti</p>
+          <p>Tanggal acuan {formatDate(predictions?.reference_date)} · {predictions?.model_version || 'Model belum dijalankan'}{predictions?.run_id && ` · Hasil #${predictions.run_id}`}</p>
         </div>
         <a href="/potensi-pelanggan" className="overview-text-link">Lihat semua <ChevronRight size={16} /></a>
       </div>
+      {predictions?.needs_refresh && <p className="prediction-warning">Prediksi perlu diperbarui. {predictions.changed_patients} pelanggan berubah pada tanggal acuan.{predictions.newer_data_available && ' Data terbaru tersedia hingga ' + formatDate(predictions.latest_data_date) + '.'}{predictions.forecast_expired && ' Periode target sudah berakhir.'}</p>}
+      <p className="overview-note">Target sampai {formatDate(predictions?.target_end_date)}. Hasil aktual: {predictions?.evaluation_returned ?? '-'} kembali, {predictions?.evaluation_not_returned ?? '-'} tidak kembali, {predictions?.evaluation_pending ?? '-'} menunggu evaluasi.</p>
       <div className="potential-overview-grid">
         <div className="potential-distribution">
-          <div className="overview-donut" role="img" aria-label={`${samplePotential.total} pelanggan, ${samplePotentialRate.toFixed(1)} persen potensial`} style={{ '--potential-rate': samplePotentialRate + '%' }}>
-            <div className="overview-donut-center"><strong>{samplePotential.total}</strong><span>Pelanggan</span></div>
+          <div className="overview-donut" role="img" aria-label={`${samplePotential.total} skor tersedia, ${samplePotential.potential} prioritas tindak lanjut`} style={{ '--potential-rate': samplePotentialRate + '%', ...(samplePotential.total ? {} : {background:"#e8e2da"}) }}>
+            <div className="overview-donut-center"><strong>{samplePotential.total}</strong><span>Skor tersedia</span></div>
           </div>
           <div className="overview-legend">
-            <div><span><i className="legend-high" /> Potensial</span><strong>{samplePotentialRate.toFixed(1).replace('.', ',')}%</strong></div>
-            <div><span><i className="legend-low" /> Skor lainnya</span><strong>{(100 - samplePotentialRate).toFixed(1).replace('.', ',')}%</strong></div>
+            <div><span><i className="legend-high" /> Prioritas tindak lanjut</span><strong>{predictions?.potential ?? "—"}</strong></div>
+            <div><span><i className="legend-low" /> Skor lainnya</span><strong>{predictions?.not_potential ?? "—"}</strong></div>
           </div>
         </div>
         <div className="potential-overview-list">
           <h3>Prioritas tindak lanjut</h3>
           {potentialCustomers.map((customer) => (
-            <a className="potential-preview-row" href="/potensi-pelanggan" key={customer.name}>
+            <a className="potential-preview-row" href="/potensi-pelanggan" key={customer.id}>
               <span className="preview-avatar">{customer.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}</span>
               <span className="preview-customer"><strong>{customer.name}</strong><small>{customer.reason}</small></span>
               <span className="preview-score">{customer.score}</span>
@@ -158,6 +161,7 @@ function PotentialCard({predictions}) {
             </a>
           ))}
           <p className="overview-note"><Info size={14} /> Peringkat 10% skor tertinggi dari pelanggan yang memenuhi syarat.</p>
+          <p className="overview-note">Skor tersedia {predictions?.evaluated ?? '-'} dari {predictions?.total_patients ?? '-'} pelanggan. Riwayat belum cukup {predictions?.insufficient ?? '-'}, gagal {predictions?.failed ?? '-'}, belum dihitung {predictions?.not_calculated ?? '-'}.</p>
         </div>
       </div>
     </section>

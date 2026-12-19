@@ -1,5 +1,6 @@
 import pool from '../config/database.js';
 import dashboardModel from '../models/dashboardModel.js';
+import { readPredictionSnapshot } from './predictionService.js';
 
 const dateOnly=(date)=>date.toISOString().slice(0,10);
 export function wibToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
@@ -30,13 +31,13 @@ export async function periodSummaries(){
   const windows=[[today,today],[shift(today,-1),shift(today,-1)],[start,today],[prevStart,prevEnd],[shift(today,-29),today],[prevStart,previousMatched],[start,currentMatched]];
   return Promise.all([...new Map(windows.map(w=>[w.join('/'),w])).values()].map(([from,to])=>summaryFor(from,to)));
 }
-export async function predictionSummary(){
-  const {rows}=await pool.query(`
-    WITH newest AS (SELECT reference_date,model_version FROM return_predictions WHERE prediction_status='success' ORDER BY reference_date DESC,created_at DESC LIMIT 1)
-    SELECT n.reference_date::text,n.model_version,COUNT(r.id)::int AS evaluated,
-      (SELECT COUNT(*)::int FROM patients) AS total_patients FROM newest n JOIN return_predictions r ON r.reference_date=n.reference_date AND r.model_version=n.model_version AND r.prediction_status='success' GROUP BY n.reference_date,n.model_version
-  `);
-  if(!rows[0])return undefined;
-  const row=rows[0],potential=Math.ceil(row.evaluated*.1);
-  return {...row,potential,not_potential:row.evaluated-potential};
+export async function predictionSummary(referenceDate){
+  const snapshot=await readPredictionSnapshot(referenceDate);
+  if(!snapshot.run_id)return undefined;
+  const {run_id,model_version,reference_date,total_patients,evaluated,potential,not_potential,insufficient,failed,not_calculated,
+    needs_refresh,forecast_expired,changed_patients,newer_data_available,latest_data_date,target_start_date,target_end_date,observed_through,
+    evaluation_returned,evaluation_not_returned,evaluation_pending,priority_returned,priority_evaluated,generated_at,is_simulated}=snapshot;
+  return {run_id,model_version,reference_date,total_patients,evaluated,potential,not_potential,insufficient,failed,not_calculated,
+    needs_refresh,forecast_expired,changed_patients,newer_data_available,latest_data_date,target_start_date,target_end_date,observed_through,
+    evaluation_returned,evaluation_not_returned,evaluation_pending,priority_returned,priority_evaluated,generated_at,is_simulated};
 }

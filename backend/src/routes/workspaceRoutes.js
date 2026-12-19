@@ -8,9 +8,8 @@ import validateData from '../middlewares/validateData.js';
 import { createPatientSchema } from '../validators/patientValidator.js';
 import { dateOnlySchema, isPositiveBigIntId } from '../validators/commonValidator.js';
 import AppError from '../utils/AppError.js';
-import { calculatePatientFeatures } from '../services/patientFeatureService.js';
+import { readPredictionSnapshot, runPredictionSnapshot, evaluatePredictionSnapshot } from '../services/predictionService.js';
 import { summaryFor } from '../services/operationalSummary.js';
-import predictionApiService from '../services/predictionApiService.js';
 
 const router = express.Router();
 const admin = authorization('admin');
@@ -165,85 +164,21 @@ router.get('/dashboard/coverage', async(_req,res)=>{
   ok(res,rows[0]);
 });
 
-// Scores use the DS service as-is. Insufficient history remains separate from scored customers.
-async function predictionRows(referenceDate) {
-  return (await pool.query(`
-    SELECT p.id,p.patient_code,p.name,p.phone,p.profile_age,
-      f.reference_date::text,f.distinct_visit_count,f.days_since_last_visit,f.median_visit_interval_days,f.data_sufficient,
-      rp.return_probability,rp.prediction_reason,rp.prediction_status,rp.model_version,rp.is_simulated,
-      ($1::date - f.days_since_last_visit)::text AS last_visit
-    FROM (SELECT id,patient_code,name,phone,source_age AS profile_age FROM patients) p
-    LEFT JOIN patient_features f ON f.patient_id=p.id AND f.reference_date=$1
-    LEFT JOIN LATERAL (
-      SELECT * FROM return_predictions r WHERE r.patient_id=p.id AND r.reference_date=$1
-      ORDER BY r.created_at DESC,r.id DESC LIMIT 1
-    ) rp ON true
-    WHERE p.id IS NOT NULL
-    ORDER BY rp.return_probability DESC NULLS LAST,p.id
-  `,[referenceDate])).rows;
-}
-function predictionResponse(rows, referenceDate) {
-  const scored=rows.filter(row=>row.prediction_status==='success' && row.return_probability!==null);
-  const topCount=Math.ceil(scored.length*.1);
-  const top=new Set(scored.slice(0,topCount).map(row=>String(row.id)));
-  const modelVersion=scored[0]?.model_version || null;
-  return {
-    reference_date:referenceDate,model_version:modelVersion,total_patients:rows.length,
-    evaluated:scored.length,potential:topCount,not_potential:scored.length-topCount,
-    insufficient:rows.filter(row=>row.data_sufficient===false).length,
-    failed:rows.filter(row=>row.prediction_status==='failed').length,
-    is_simulated:scored.some(row=>row.is_simulated===true),ranking_rule:'top_10_percent',
-    patients:rows.map(row=>({...row,return_probability:row.return_probability===null?null:Number(row.return_probability),potential_customer:top.has(String(row.id))})),
-  };
+// The dashboard and chatbot consume the same stored prediction snapshot.
+function predictionForRole(result, role) {
+  if(role==='owner') result.patients=result.patients.map(({phone,...row})=>row);
+  return result;
 }
 router.get('/predictions', async(req,res)=>{
-  let referenceDate=req.query.reference_date;
-  if(!referenceDate) {
-    const {rows}=await pool.query("SELECT COALESCE((SELECT MAX(reference_date) FROM return_predictions WHERE prediction_status='success'),(SELECT MAX(service_date) FROM medical_records),(now() AT TIME ZONE 'Asia/Jakarta')::date)::text AS reference_date");
-    referenceDate=rows[0].reference_date;
-  }
-  const {error,value}=dateOnlySchema.required().validate(referenceDate);
-  if(error) throw new AppError('Tanggal acuan tidak valid',400,'INVALID_DATE');
-  const result=predictionResponse(await predictionRows(value),value);
-  if(req.user.role==='owner') result.patients=result.patients.map(({phone,...row})=>row);
-  ok(res,result);
+  ok(res,predictionForRole(await readPredictionSnapshot(req.query.reference_date),req.user.role));
 });
-let predictionRunning=false;
-router.post('/predictions/run', validateData(Joi.object({ reference_date: dateOnlySchema.required() })), async(req,res)=>{
-  if(predictionRunning) throw new AppError('Prediksi sedang diproses',409,'PREDICTION_RUNNING');
-  const reference_date=req.body.reference_date;
-  predictionRunning=true;
-  try {
-    const patientResult=await pool.query("SELECT p.id,COALESCE(array_agg(DISTINCT m.service_date::text) FILTER (WHERE m.service_date IS NOT NULL),'{}') AS dates FROM patients p LEFT JOIN medical_records m ON m.patient_id=p.id AND m.record_status='completed' AND m.service_date<=$1::date GROUP BY p.id",[reference_date]);
-    const eligible=[];
-    for(const patient of patientResult.rows){
-      const feature=calculatePatientFeatures({visitDates:patient.dates,referenceDate:reference_date});
-      const {rows}=await pool.query(`
-        INSERT INTO patient_features(patient_id,reference_date,distinct_visit_count,days_since_last_visit,median_visit_interval_days,data_sufficient)
-        VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(patient_id,reference_date) DO UPDATE SET
-        distinct_visit_count=EXCLUDED.distinct_visit_count,days_since_last_visit=EXCLUDED.days_since_last_visit,
-        median_visit_interval_days=EXCLUDED.median_visit_interval_days,data_sufficient=EXCLUDED.data_sufficient RETURNING id
-      `,[patient.id,reference_date,feature.distinct_visit_count,feature.days_since_last_visit,feature.median_visit_interval_days,feature.data_sufficient]);
-      if(feature.data_sufficient) eligible.push({patient_id:patient.id,feature_id:rows[0].id,feature});
-    }
-    let failures=0;
-    for(let start=0;start<eligible.length;start+=5) {
-      await Promise.all(eligible.slice(start,start+5).map(async ({patient_id,feature_id,feature})=>{
-        try {
-          const result=await predictionApiService.predictReturnProbability({patient_id,reference_date,features:{distinct_visit_count:feature.distinct_visit_count,days_since_last_visit:feature.days_since_last_visit,median_visit_interval_days:feature.median_visit_interval_days},data_sufficient:true});
-          if(result.data_status!=='sufficient'||typeof result.score!=='number'||result.score<0||result.score>1||!result.model_version) throw new Error('Invalid prediction');
-          await pool.query(`
-            INSERT INTO return_predictions(patient_id,feature_id,model_version,reference_date,prediction_window_days,return_probability,potential_customer,data_sufficient,prediction_status,prediction_reason,is_simulated,completed_at)
-            VALUES($1,$2,$3,$4,30,$5,NULL,true,'success',$6,$7,now())
-            ON CONFLICT(patient_id,reference_date,model_version) DO UPDATE SET feature_id=EXCLUDED.feature_id,return_probability=EXCLUDED.return_probability,prediction_reason=EXCLUDED.prediction_reason,is_simulated=EXCLUDED.is_simulated,prediction_status='success',error_message=NULL,completed_at=now()
-          `,[patient_id,feature_id,result.model_version,reference_date,result.score,result.reason,result.is_simulated]);
-        }catch{failures++;}
-      }));
-    }
-    const result=predictionResponse(await predictionRows(reference_date),reference_date);
-    if(req.user.role==='owner') result.patients=result.patients.map(({phone,...row})=>row);
-    if(failures===eligible.length && failures>0 && result.evaluated===0) throw new AppError('Layanan prediksi belum tersedia',503,'PREDICTION_UNAVAILABLE');
-    ok(res,{...result,failed_requests:failures});
-  } finally {predictionRunning=false;}
+router.post('/predictions/run', validateData(Joi.object({reference_date:dateOnlySchema.required()})), async(req,res)=>{
+  ok(res,predictionForRole(await runPredictionSnapshot(req.body.reference_date),req.user.role));
+});
+router.post('/predictions/evaluate', validateData(Joi.object({
+  run_id:Joi.string().pattern(/^[1-9][0-9]{0,18}$/).required(),
+  observed_through:dateOnlySchema.required(),
+})), async(req,res)=>{
+  ok(res,predictionForRole(await evaluatePredictionSnapshot(checkId(req.body.run_id),req.body.observed_through),req.user.role));
 });
 export default router;

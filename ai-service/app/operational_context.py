@@ -111,17 +111,52 @@ class PeriodSummary(ContextModel):
 
 
 class PredictionSummary(ContextModel):
+    run_id: str | None = Field(default=None, pattern=r"^[1-9]\d{0,18}$")
     model_version: str = Field(min_length=1, max_length=100)
     reference_date: date
     evaluated: Count
     potential: Count
     not_potential: Count
     total_patients: Count
+    insufficient: Count | None = None
+    failed: Count | None = None
+    not_calculated: Count | None = None
+    needs_refresh: StrictBool = False
+    forecast_expired: StrictBool = False
+    changed_patients: Count = 0
+    newer_data_available: StrictBool = False
+    latest_data_date: date | None = None
+    target_start_date: date | None = None
+    target_end_date: date | None = None
+    observed_through: date | None = None
+    evaluation_returned: Count | None = None
+    evaluation_not_returned: Count | None = None
+    evaluation_pending: Count | None = None
+    priority_returned: Count | None = None
+    priority_evaluated: Count | None = None
+    generated_at: AwareDatetime | None = None
+    is_simulated: StrictBool = False
 
     @model_validator(mode="after")
     def check_counts(self):
         if self.potential + self.not_potential != self.evaluated or self.evaluated > self.total_patients:
             raise ValueError("Jumlah prediksi tidak konsisten")
+        if self.run_id and self.potential != (self.evaluated + 9) // 10:
+            raise ValueError("Jumlah prioritas tidak konsisten dengan peringkat 10 persen")
+        if self.target_start_date and self.target_start_date != self.reference_date + timedelta(days=1):
+            raise ValueError("Awal periode prediksi tidak konsisten")
+        if self.target_end_date and self.target_end_date != self.reference_date + timedelta(days=30):
+            raise ValueError("Akhir periode prediksi tidak konsisten")
+        for counts, expected in (
+            ((self.insufficient, self.failed, self.not_calculated), self.total_patients - self.evaluated),
+            ((self.evaluation_returned, self.evaluation_not_returned, self.evaluation_pending), self.evaluated),
+        ):
+            if all(value is not None for value in counts) and sum(counts) != expected:
+                raise ValueError("Jumlah status prediksi tidak konsisten")
+        if self.priority_evaluated is not None and (
+            self.priority_evaluated > self.potential or (self.priority_returned or 0) > self.priority_evaluated
+        ):
+            raise ValueError("Jumlah evaluasi prioritas tidak konsisten")
         return self
 
 
@@ -284,22 +319,51 @@ def answer_backend_context(
     def missing(text):
         return backend_reply(context, "insufficient_context", intent, text), None
 
-    if intent == "kunjungan_ulang" and re.search(
-        r"\b(?:siapa|prediksi|potensial|berpotensi|potensi|peluang|daftar|pelanggan mana)\b", question
-    ):
-        prediction = context.predictions
-        if not prediction or not prediction.evaluated:
-            return missing("Hasil model prediksi kunjungan ulang dari tim DS belum tersedia. Riwayat kunjungan dapat dilihat melalui statistik pelanggan kembali.")
-        result = backend_reply(
-            context, "answered", intent,
-            f"Prediksi kunjungan ulang 30 hari, tanggal acuan {format_date(prediction.reference_date)} "
-            f"(model {prediction.model_version}).\n"
-            f"• Pasien dievaluasi: {prediction.evaluated} dari {prediction.total_patients}.\n"
-            f"• Berpotensi kembali: {prediction.potential}.\n"
-            f"• Tidak masuk kelompok potensial: {prediction.not_potential}.\n"
-            "Prediksi adalah estimasi model, dan tindak lanjut dilakukan sesuai persetujuan pelanggan.",
-            has_data=True,
+    prediction_question = (
+        intent == "kunjungan_ulang" and re.search(
+            r"\b(?:siapa|prediksi|potensial|berpotensi|potensi|peluang|daftar|pelanggan mana|skor)\b", question
         )
+    ) or re.search(
+        r"\b(?:prioritas tindak lanjut|evaluasi prediksi|hasil prediksi|tanggal acuan|prediksi kunjungan ulang)\b", question
+    )
+    if prediction_question:
+        intent = "kunjungan_ulang"
+        prediction = context.predictions
+        if not prediction:
+            return missing("Hasil model prediksi kunjungan ulang dari tim DS belum tersedia untuk tanggal yang diminta. Jalankan prediksi melalui halaman Potensi Pelanggan.")
+        requested_dates = re.findall(r"\b\d{4}-\d{2}-\d{2}\b", question)
+        if len(set(requested_dates)) > 1 or (requested_dates and prediction.reference_date.isoformat() not in requested_dates):
+            return missing(f"Chatbot memakai hasil prediksi terakhir bertanggal {format_date(prediction.reference_date)}. Hasil untuk tanggal lain dapat diperiksa pada halaman Potensi Pelanggan.")
+        start_date = prediction.target_start_date or prediction.reference_date + timedelta(days=1)
+        end_date = prediction.target_end_date or prediction.reference_date + timedelta(days=30)
+        lines = [
+            f"Prediksi kunjungan ulang, tanggal acuan {format_date(prediction.reference_date)} (model {prediction.model_version}).",
+            f"Periode target: {format_date(start_date)}–{format_date(end_date)}.",
+            f"• Skor tersedia: {prediction.evaluated} dari {prediction.total_patients} pelanggan.",
+            f"• Prioritas tindak lanjut: {prediction.potential} (10% skor tertinggi, dibulatkan ke atas).",
+            f"• Skor lainnya: {prediction.not_potential}.",
+        ]
+        if prediction.run_id:
+            lines.insert(1, f"Hasil #{prediction.run_id}.")
+        if prediction.insufficient is not None:
+            lines.append(f"• Riwayat belum cukup: {prediction.insufficient}. Gagal: {prediction.failed or 0}. Belum dihitung: {prediction.not_calculated or 0}.")
+        if prediction.evaluation_pending is not None:
+            lines.append(f"• Hasil aktual: {prediction.evaluation_returned or 0} kembali, {prediction.evaluation_not_returned or 0} tidak kembali, {prediction.evaluation_pending} menunggu evaluasi.")
+            if prediction.observed_through:
+                lines.append(f"Observasi dikonfirmasi sampai {format_date(prediction.observed_through)}.")
+            if prediction.priority_evaluated:
+                lines.append(f"Prioritas yang benar-benar kembali: {prediction.priority_returned} dari {prediction.priority_evaluated} yang sudah dievaluasi.")
+        if prediction.needs_refresh:
+            lines.append(f"Perlu perbarui prediksi: {prediction.changed_patients} riwayat berubah atau pelanggan ditambahkan pada tanggal acuan."
+                         + (f" Data lebih baru tersedia hingga {format_date(prediction.latest_data_date)}." if prediction.newer_data_available and prediction.latest_data_date else ""))
+        if prediction.forecast_expired:
+            lines.append("Periode target sudah berakhir. Gunakan hasil ini untuk evaluasi historis dan perbarui tanggal acuan untuk tindak lanjut saat ini.")
+        if prediction.is_simulated:
+            lines.append("Model dilatih menggunakan data simulasi.")
+        lines.append("Skor menentukan urutan tindak lanjut. Kunjungan ulang aktual dinilai setelah periode observasi mencukupi.")
+        if re.search(r"\b(?:siapa|daftar|pelanggan mana)\b", question):
+            lines.append("Daftar nama dan skor dapat dilihat pada halaman Potensi Pelanggan.")
+        result = backend_reply(context, "answered" if prediction.evaluated else "insufficient_context", intent, "\n".join(lines), has_data=True)
         result["sources"] = [{"id": "prediction-summary", "title": "Ringkasan hasil model kunjungan ulang DS",
                               "version": prediction.model_version}]
         return result, None

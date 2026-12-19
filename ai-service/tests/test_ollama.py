@@ -409,8 +409,11 @@ class OllamaTests(unittest.TestCase):
                 "services": [{"name": "Bekam", "total_bookings": 11,
                               "absent_bookings": 2, "completed_visits": 8}],
             }],
-            "predictions": {"model_version": "test-ds-v1", "reference_date": "2026-12-11",
-                            "evaluated": 10, "potential": 6, "not_potential": 4, "total_patients": 12},
+            "predictions": {"run_id": "1", "model_version": "test-ds-v1", "reference_date": "2026-12-11",
+                            "evaluated": 10, "potential": 1, "not_potential": 9, "total_patients": 12,
+                            "insufficient": 1, "failed": 1, "not_calculated": 0,
+                            "target_start_date": "2026-12-12", "target_end_date": "2027-01-10",
+                            "evaluation_returned": 0, "evaluation_not_returned": 0, "evaluation_pending": 10},
         }
         cases = [
             ("Berapa booking bulan ini?", "total booking: 20", "dashboard-summary"),
@@ -419,7 +422,8 @@ class OllamaTests(unittest.TestCase):
             ("Berapa persentase pelanggan kembali bulan ini?", "70.0%", "dashboard-summary"),
             ("Berapa persen no-show bulan ini?", "20.0%", "dashboard-summary"),
             ("Layanan mana yang paling laris bulan ini?", "Bekam: 11 booking", "dashboard-summary"),
-            ("Berapa pelanggan berpotensi kembali dalam 30 hari?", "Berpotensi kembali: 6", "prediction-summary"),
+            ("Berapa pelanggan berpotensi kembali dalam 30 hari?", "Prioritas tindak lanjut: 1", "prediction-summary"),
+            ("Bagaimana hasil evaluasi prediksi kunjungan ulang?", "10 menunggu evaluasi", "prediction-summary"),
         ]
         with TestClient(app) as http:
             for question, fragment, source in cases:
@@ -429,6 +433,8 @@ class OllamaTests(unittest.TestCase):
                     self.assertIn(fragment, reply["answer"])
                     self.assertEqual(reply["sources"][0]["id"], source)
             invalid = {**context, "predictions": {**context["predictions"], "potential": 11}}
+            self.assertEqual(http.post("/chat/answer", json={"question": cases[-1][0], "context": invalid}).status_code, 422)
+            invalid = {**context, "predictions": {**context["predictions"], "evaluation_pending": 11}}
             self.assertEqual(http.post("/chat/answer", json={"question": cases[-1][0], "context": invalid}).status_code, 422)
         self.assertFalse(self.requests)
 

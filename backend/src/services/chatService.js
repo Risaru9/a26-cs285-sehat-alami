@@ -4,7 +4,7 @@ import aiService from './aiService.js';
 class ChatService {
   async generateAnswer({ question }) {
     const context =
-      await chatContextService.getOperationalContext();
+      await chatContextService.getOperationalContext(question);
 
     const result = await aiService.generateAnswer({
       question,
