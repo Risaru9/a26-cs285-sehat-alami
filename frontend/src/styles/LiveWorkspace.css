@@ -20,3 +20,16 @@
 .live-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:12px 0}
 .live-calendar-days>span{font-size:11px;color:#766459;padding:6px 0}.live-calendar-days button{position:relative;aspect-ratio:1;min-width:0;border:1px solid transparent;border-radius:7px;background:#fcfaf6;color:#493426;font-size:12px}.live-calendar-days button.selected{background:#805d43;color:#fff}.live-calendar-days button i{position:absolute;bottom:3px;left:calc(50% - 2px);height:4px;width:4px;background:#c08b4b;border-radius:50%}
 @media(max-width:1100px){.live-booking-split{grid-template-columns:1fr}.live-calendar{max-width:430px}}
+.live-search-select{position:relative}
+.live-search-select-control{display:flex;align-items:center;gap:8px;border:1px solid #dfd3c5;border-radius:8px;background:#fcfaf6;padding:0 10px;color:#766459}
+.live-search-select-control:focus-within{outline:2px solid #9a704d;outline-offset:1px}
+.live-search-select-control input{border:0;background:transparent;flex:1;min-width:0;width:100%;padding:9px 0;outline:0!important}
+.live-search-select-control button{background:transparent;border:0;color:#493426;display:grid;place-items:center;padding:6px;cursor:pointer}
+.live-search-options{position:absolute;z-index:20;top:100%;left:0;right:0;max-height:260px;overflow:auto;overscroll-behavior:contain;margin:4px 0 0;padding:5px;list-style:none;background:#fff;border:1px solid #dfd3c5;border-radius:9px;box-shadow:0 8px 20px #49342619}
+.live-search-options [role=option]{padding:9px 10px;border-radius:6px;cursor:pointer;font-weight:500;overflow-wrap:anywhere}
+.live-search-options [role=option].active,.live-search-options [role=option]:hover{background:#f3e8d7}
+.live-search-options small{display:block;color:#766459;font-size:11px}
+.live-search-empty{padding:12px;color:#766459;font-weight:400}
+.live-quick-patient{grid-column:1/-1;padding:15px;border:1px solid #e6ddd0;border-radius:10px;background:#fcfaf6}
+.live-quick-patient h3{margin:0 0 10px;font-size:14px}
+.live-patient-add{align-self:flex-start;min-height:30px;padding:4px 8px}
