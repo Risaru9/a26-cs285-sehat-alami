@@ -64,6 +64,7 @@ class GeminiBusinessAdvisor:
                     "konkret dalam bahasa Indonesia, pilih metric yang tepat dari JSON fakta. "
                     "Gunakan hanya fakta agregat yang tersedia; nilai nol berarti belum tercatat, "
                     "bukan bukti tidak ada pelanggan. Data simulasi dan skor prediksi tidak menjamin hasil aktual. "
+                    "Jika observasi_perbandingan_belum_lengkap bernilai true, prioritaskan pemeriksaan kelengkapan catatan dan hindari klaim perubahan aktivitas nyata. "
                     "Jangan menyebut angka, tanggal, nama pasien, data pribadi, diagnosis, terapi, keuangan, "
                     "kode, atau mengarang penyebab. Jangan mengulang pertanyaan. Tindakan harus bisa dilakukan "
                     "admin/owner, misalnya cek pencatatan kunjungan, konfirmasi jadwal, pengingat, atau tindak lanjut "
@@ -75,6 +76,8 @@ class GeminiBusinessAdvisor:
                 response_mime_type="application/json",
                 response_schema=BusinessAdvice,
                 temperature=0.2,
+                max_output_tokens=4096,
+                thinking_config=types.ThinkingConfig(thinking_level="LOW") if self.model==GEMINI_BUSINESS_MODEL else None,
             ),
         )
         return BusinessAdvice.model_validate_json(response.text or "")

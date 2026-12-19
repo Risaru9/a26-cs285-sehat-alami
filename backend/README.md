@@ -29,7 +29,7 @@ dimasukkan hanya ke environment lokal/deployment.
 | --- | --- | --- |
 | `DATABASE_URL` | Ya | Connection string PostgreSQL. |
 | `JWT_SECRET` | Ya | Secret penandatanganan dan verifikasi JWT. |
-| `JWT_EXPIRES_IN` | Tidak | Masa berlaku JWT; default `1d`. |
+| `APP_ORIGIN` | Ya di produksi | Origin HTTPS aplikasi yang diizinkan. Sesi JWT berlaku 1 jam dan dicatat di database. |
 | `PORT` | Tidak | Port HTTP; default `5000`. |
 | `DB_CA_CERT_PATH` | Tidak | Lokasi CA PostgreSQL khusus; jika tidak disetel, file default dibaca bila tersedia, lalu memakai trust store sistem. |
 | `ADMIN_NAME`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Untuk bootstrap Admin | Kredensial sekali pakai untuk `npm run create:admin`. |

@@ -1,6 +1,5 @@
 import express from 'express';
 import Joi from 'joi';
-import bcrypt from 'bcryptjs';
 import pool from '../config/database.js';
 import authentication from '../middlewares/authentication.js';
 import authorization from '../middlewares/authorization.js';
@@ -11,6 +10,7 @@ import AppError from '../utils/AppError.js';
 import { readPredictionSnapshot, runPredictionSnapshot, evaluatePredictionSnapshot } from '../services/predictionService.js';
 import { summaryFor } from '../services/operationalSummary.js';
 import chatService from '../services/chatService.js';
+import {authRateLimit} from '../config/authSecurity.js';
 
 const router = express.Router();
 const admin = authorization('admin');
@@ -24,29 +24,6 @@ const requireRow = (row, message = 'Data tidak ditemukan') => {
   if (!row) throw new AppError(message, 404, 'NOT_FOUND');
   return row;
 };
-
-router.post('/auth/register', validateData(Joi.object({
-  name: Joi.string().trim().min(1).max(100).required(),
-  username: Joi.string().trim().alphanum().min(3).max(50).required(),
-  email: Joi.string().email({ tlds: { allow: false } }).max(120).allow(''),
-  password: Joi.string().min(8).max(72).required(),
-  role: Joi.string().valid('admin', 'owner').required(),
-  invitation_code: Joi.string().required(),
-})), async (req, res) => {
-  const { name, username, email, password, role, invitation_code } = req.body;
-  const expected = process.env.REGISTRATION_CODE;
-  if (!expected || invitation_code !== expected) throw new AppError('Kode undangan tidak valid', 403, 'INVITATION_REQUIRED');
-  try {
-    const result = await pool.query(
-      'INSERT INTO users(name,username,password,role,profile_email) VALUES($1,$2,$3,$4,$5) RETURNING id,name,username,role',
-      [name, username.toLowerCase(), await bcrypt.hash(password, 12), role, email || null]
-    );
-    return ok(res, result.rows[0], 201);
-  } catch (error) {
-    if (error.code === '23505') throw new AppError('Username sudah digunakan', 409, 'DUPLICATE_USERNAME');
-    throw error;
-  }
-});
 
 router.use(authentication);
 router.use(allowed);
@@ -164,7 +141,7 @@ router.get('/dashboard/coverage', async(_req,res)=>{
   const {rows}=await pool.query("SELECT MIN(service_date)::text AS first_date,MAX(service_date)::text AS last_date,COUNT(*)::int AS completed_visits,COUNT(DISTINCT patient_id)::int AS unique_patients FROM medical_records WHERE record_status='completed'");
   ok(res,rows[0]);
 });
-router.post('/dashboard/insights', async(_req,res)=>{
+router.post('/dashboard/insights',authRateLimit('ai'),async(_req,res)=>{
   const {result,context}=await chatService.generateAnswer({question:'Bagaimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?'});
   ok(res,{...result,generated_at:context.generated_at});
 });

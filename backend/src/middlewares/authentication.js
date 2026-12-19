@@ -1,32 +1,28 @@
 import jwt from 'jsonwebtoken';
+import authModel from '../models/authModel.js';
+import {cookieName,jwtOptions,trustedOrigin} from '../config/authSecurity.js';
+import {isPositiveBigIntId} from '../validators/commonValidator.js';
 
-const authentication = (req, res, next) => {
+const authentication = async (req, res, next) => {
   const authorization = req.headers.authorization;
-
-  if (!authorization || !authorization.startsWith('Bearer ')) {
-    return res.status(401).json({
-      status: 'failed',
-      message: 'Token autentikasi diperlukan',
-    });
-  }
-
-  const token = authorization.split(' ')[1];
-
+  const cookie=(req.headers.cookie||'').split(';').map(value=>value.trim()).find(value=>value.startsWith(cookieName()+'='));
+  const bearer=typeof authorization==='string'&&/^Bearer [^\s]+$/.test(authorization);
+  const token=bearer?authorization.slice(7):cookie?.slice(cookieName().length+1);
+  res.set('Cache-Control','no-store');
+  const unauthorized=()=>res.status(401).json({status:'failed',message:'Sesi tidak valid atau sudah kedaluwarsa. Silakan masuk kembali.'});
+  if(!token) return unauthorized();
+  if(!bearer&&!['GET','HEAD','OPTIONS'].includes(req.method)&&!trustedOrigin(req))
+    return res.status(403).json({status:'failed',message:'Origin aplikasi tidak diizinkan'});
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.user = {
-      id: decoded.id,
-      role: decoded.role,
-    };
-
-    return next();
-  } catch (error) {
-    return res.status(401).json({
-      status: 'failed',
-      message: 'Token tidak valid atau sudah kedaluwarsa',
-    });
-  }
+    decoded=jwt.verify(token,process.env.JWT_SECRET,{algorithms:['HS256'],issuer:jwtOptions.issuer,audience:jwtOptions.audience});
+  }catch{return unauthorized();}
+  if(!Number.isFinite(decoded.exp)||!isPositiveBigIntId(String(decoded.id))||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(decoded.jti||'')) return unauthorized();
+  const user=await authModel.getActiveSession(decoded.jti,String(decoded.id));
+  if(!user)return unauthorized();
+  req.user=user;
+  req.authSessionId=decoded.jti;
+  return next();
 };
 
 export default authentication;

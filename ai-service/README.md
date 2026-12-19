@@ -2,6 +2,8 @@
 
 Layanan FastAPI untuk chatbot operasional Sehat Alami. Mode hybrid menjalankan model intent lokal, Gemini API untuk insight dan rekomendasi bisnis (Main Quest), dan Qwen2.5 1.5B bersama FAISS untuk pertanyaan referensi operasional (Side Quest). Statistik dan skor DS berasal dari backend. Lihat [arsitektur dan batas integrasi](../docs/architecture.md#chatbot-rag).
 
+Pengguna sasaran adalah Admin dan Owner Sehat Alami. Sebelum aplikasi dikembangkan, reservasi dibicarakan melalui WhatsApp dan pencatatan kunjungan dilakukan secara manual. Model intent mengarahkan pertanyaan mengenai booking, kunjungan, dan potensi pelanggan ke alur yang sesuai agar pengguna dapat membaca riwayat operasional dan mengambil keputusan administratif dengan data yang tersedia. Model prediksi kunjungan ulang dikembangkan oleh tim DS dan dilayani melalui API terpisah.
+
 ## Jalankan di Windows
 
 Dari root repo, gunakan Python 3.11. Simpan konfigurasi di `.env` yang diabaikan Git.
@@ -69,12 +71,27 @@ Intent yang aktif meliputi `booking`, `kunjungan_ulang`, `statistik_kunjungan`, 
 
 Model memakai TF-IDF dan regresi logistik. Evaluasi terbaru dengan [62 pertanyaan sintetis terpisah](tests/intent_holdout.json) membandingkan dua konfigurasi.
 
+Dataset [intent sintetis AE](app/intent_training.json) berisi 238 pertanyaan berlabel yang disusun sesuai lingkup use case dan metrik dari tim DS. Dataset DS berisi riwayat kunjungan simulasi, belum berisi label intent percakapan. Distribusi tujuh kelas adalah booking 16, kunjungan ulang 23, statistik kunjungan 48, ringkasan performa 33, informasi layanan 24, keluhan layanan 16, dan di luar konteks 78. Regresi logistik menggunakan `class_weight="balanced"` karena distribusi tersebut tidak seimbang. Preprocessing mencakup normalisasi Unicode, case folding, penghapusan karakter format, normalisasi spasi dan variasi ejaan, serta vektorisasi TF-IDF melalui pipeline yang di-fit pada data latih. Setelah normalisasi, tidak ada pertanyaan yang sama persis antara data latih dan holdout. Konfirmasi label dan cakupan intent bersama tim DS dan PIC masih diperlukan sebelum penilaian pada percakapan nyata.
+
 | Konfigurasi | Akurasi | Macro F1 |
 | --- | ---: | ---: |
 | Kata 1–2 token | 90,32% | 0,9180 |
 | Karakter 3–5 (dipakai) | 95,16% | 0,9573 |
 
 Jalankan ulang evaluasi dengan `python -m app.intents`. Hasil ini berlaku untuk pertanyaan sintetis. Kalibrasi dengan pertanyaan admin dan PIC masih diperlukan.
+
+Konfigurasi karakter 3–5 dipilih karena akurasi meningkat 4,84 poin persentase dan macro F1 meningkat 0,0393 dibanding konfigurasi kata pada holdout yang sama. Model menggunakan tujuh intent, termasuk satu intent di luar konteks.
+
+### Sumber data, model, dan referensi
+
+| Sumber | Peran |
+| --- | --- |
+| [Dataset kunjungan simulasi DS](../data-science/dataset_kembali_30h.csv) dan [README DS](../data-science/README.md) | Data kunjungan, definisi fitur, label kunjungan ulang, hasil prediksi yang diteruskan ke AE melalui backend. |
+| [Pertanyaan intent sintetis AE](app/intent_training.json) dan [holdout](tests/intent_holdout.json) | Pelatihan dan evaluasi intent berdasarkan kebutuhan use case. |
+| [Referensi nonklinis RAG](app/demo_sources.json) | Katalog dan jam layanan dari materi UMKM, definisi kunjungan ulang DS, serta panduan operasional rancangan tim. Persetujuan PIC atas panduan operasional masih diperlukan. |
+| [Google Gemini API](https://ai.google.dev/gemini-api/docs) | Generasi rekomendasi bisnis berdasarkan agregat. |
+| [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b-instruct-q4_K_M), [Qwen3 Embedding](https://ollama.com/library/qwen3-embedding:0.6b), [FAISS](https://github.com/facebookresearch/faiss) | Retrieval dan model generasi lokal. |
+| [Dependensi Python](requirements.txt) | FastAPI, scikit-learn, Google Gen AI SDK, FAISS, dan library yang digunakan. |
 
 ## Context dari backend Express
 
@@ -124,6 +141,6 @@ Semua permintaan mendapat HTTP 200 dan mengutip sumber yang sesuai, yaitu `demo-
 .\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-35 tes menjalankan FastAPI, model intent, dan FAISS dengan respons model tiruan. Cakupan mencakup statistik booking dan kunjungan, perbandingan periode, ringkasan prediksi, penolakan pertanyaan keuangan dan di luar konteks, pemilihan sumber, validasi konteks, dan kegagalan provider.
+38 tes menjalankan FastAPI, model intent, dan FAISS dengan respons model tiruan. Cakupan mencakup statistik booking dan kunjungan, perbandingan periode, ringkasan prediksi, penolakan pertanyaan keuangan dan di luar konteks, pemilihan sumber, validasi konteks, dan kegagalan provider. Pengujian lokal dengan Gemini asli dan Qwen asli tercatat pada [integrasi lokal](../docs/local-integration.md).
 
 Acuan implementasi: [Ollama Embed](https://docs.ollama.com/api/embed), [Ollama Chat](https://docs.ollama.com/api/chat), [Gemini Embeddings](https://aistudio.google.com/docs/embeddings), dan [FAISS cosine similarity](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances).

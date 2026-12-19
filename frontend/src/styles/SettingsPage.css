@@ -128,3 +128,4 @@
 
 
 @container workspace (max-width: 470px) { .workspace-ui .main-content .account-save-actions button { white-space: nowrap; font-size: 12px; padding: 9px 10px; } }
+.owner-access{margin-top:22px}.owner-access h3{font-size:16px;margin:22px 0 8px}.owner-invite-code{padding:16px;margin:18px 0;border:1px solid #e3d4be;background:#f9f4ea;border-radius:10px}.owner-invite-code button{margin:8px 8px 0 0}.owner-invite-code input{font-family:monospace}

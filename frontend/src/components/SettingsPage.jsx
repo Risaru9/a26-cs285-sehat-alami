@@ -4,12 +4,38 @@ import {
   LogOut, Save, ShieldCheck, UserRound, Settings2, X,
 } from 'lucide-react';
 import { request } from '../workspaceApi';
-import { getAuth, logout } from '../chatApi';
+import { clearAuth,getAuth, logout } from '../chatApi';
 import { accountInitials, readPreferences, savePreferences } from '../accountPreferences';
 import '../styles/SettingsPage.css';
+import OwnerAccess from './OwnerAccess';
 
 const avatarTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const avatarLimit = 1024 * 1024;
+
+function PasswordSettings(){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const submit=async event=>{
+    event.preventDefault();
+    const fields=new FormData(event.currentTarget);
+    const current=String(fields.get('currentPassword')),next=String(fields.get('newPassword'));
+    if(next!==fields.get('confirmPassword')){setError('Konfirmasi password baru tidak sama.');return;}
+    if([...next].length<15||new TextEncoder().encode(next).length>72){setError('Password minimal 15 karakter dan maksimal 72 byte UTF-8.');return;}
+    setBusy(true);setError('');
+    try{await request('/auth/change-password',{method:'POST',body:{current_password:current,new_password:next}});clearAuth();window.location.href='/login?password_changed=1';}
+    catch(error){setError(error.message);}finally{setBusy(false);}
+  };
+  return <section className="settings-card account-panel owner-access" aria-labelledby="password-settings-title">
+    <div className="account-panel-heading"><div className="account-panel-icon"><ShieldCheck size={20}/></div><div><h2 id="password-settings-title">Keamanan akun</h2><p>Setelah password diubah, seluruh sesi akun akan berakhir dan Anda perlu masuk kembali.</p></div></div>
+    <form onSubmit={submit} className="account-field-grid">
+      <label className="settings-field"><span>Password saat ini</span><input name="currentPassword" type="password" autoComplete="current-password" required maxLength={72}/></label>
+      <label className="settings-field"><span>Password baru</span><input name="newPassword" type="password" autoComplete="new-password" required minLength={15} maxLength={72}/></label>
+      <label className="settings-field"><span>Konfirmasi password baru</span><input name="confirmPassword" type="password" autoComplete="new-password" required minLength={15} maxLength={72}/></label>
+      <div><button className="settings-save" disabled={busy} type="submit">{busy?'Memproses…':'Ubah password'}</button></div>
+      {error&&<p className="account-notice error" role="alert">{error}</p>}
+    </form>
+  </section>;
+}
 
 function SettingsPage() {
   const auth = getAuth();
@@ -187,6 +213,8 @@ function SettingsPage() {
           </div>
         </div>
       </form>
+      <PasswordSettings/>
+      {auth?.user.role==='owner'&&<OwnerAccess/>}
     </div>
   );
 }

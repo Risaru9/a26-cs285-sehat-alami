@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import httpx2
 from fastapi.testclient import TestClient
+from google.genai import errors
 
 from app.main import app
 from app.providers import OLLAMA_CHAT_MODEL, OLLAMA_EMBED_MODEL
@@ -238,6 +239,12 @@ class OllamaTests(unittest.TestCase):
             result = http.post("/chat/answer", json={"question": question, "context": BACKEND_CONTEXT}).json()
             self.assertEqual(result["status"], "partial_answer")
             self.assertNotIn("fake provider error", result["answer"])
+            self.assertIn("terlalu lama",result["answer"])
+            generate.side_effect=errors.ClientError(429,{"error":{"code":429,"message":"fake-quota-detail","status":"RESOURCE_EXHAUSTED"}})
+            result=http.post("/chat/answer",json={"question":question,"context":BACKEND_CONTEXT}).json()
+            self.assertEqual(result["status"],"partial_answer")
+            self.assertIn("kuota Gemini tercapai",result["answer"])
+            self.assertNotIn("fake-quota-detail",result["answer"])
 
     def test_hybrid_missing_key_preserves_statistics_and_rag(self):
         with patch.dict(os.environ, {"CHAT_PROVIDER": "hybrid", "GEMINI_API_KEY": ""}), TestClient(app) as http:

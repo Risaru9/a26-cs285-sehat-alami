@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 from collections import Counter
@@ -32,6 +33,7 @@ QUESTIONS = {
     "booking_reminders": "Kapan dan di mana admin melihat pengingat booking?",
     "return_visit_metric": "Bagaimana definisi kunjungan ulang dalam 30 hari?",
 }
+logger = logging.getLogger(__name__)
 TOPIC_SOURCES = {
     "booking_reminders": "demo-reminder",
     "return_visit_metric": "demo-return-metric",
@@ -254,14 +256,23 @@ def add_gemini_advice(advisor: GeminiBusinessAdvisor | None, report: dict, summa
                 facts[key] = {"jenis": "prediksi", "nilai": value}
                 labels[key] = f"{label} (acuan {format_date(prediction.reference_date)}): {value}"
     # The cloud receives only validated aggregate counts, never a raw chat message or patient records.
-    payload = {"fakta": facts, "prioritas": summary["prioritas"], "data_simulasi": context.is_simulated,
+    priority=summary["prioritas"]
+    incomplete_comparison=bool(context.is_simulated and "perubahan" in summary and prediction and prediction.latest_data_date
+                               and context.generated_at and prediction.latest_data_date<context.generated_at.astimezone(WIB).date())
+    if incomplete_comparison:
+        priority="Verifikasi kelengkapan periode observasi sebelum menyimpulkan perubahan aktivitas"
+    payload = {"fakta": facts, "prioritas": priority, "data_simulasi": context.is_simulated,
+               "observasi_perbandingan_belum_lengkap": incomplete_comparison,
                "prediksi_perlu_diperbarui": bool(prediction and prediction.needs_refresh),
                "periode_prediksi_berakhir": bool(prediction and prediction.forecast_expired)}
     if prediction and prediction.latest_data_date:
         payload["data_tersedia_hingga"] = prediction.latest_data_date.isoformat()
-    report = {**report, "answer": report["answer"] + f"\n\nPrioritas operasional: {summary['prioritas']}."}
+    report = {**report, "answer": report["answer"] + f"\n\nPrioritas operasional: {priority}."}
     if prediction and prediction.latest_data_date:
         report["answer"] += f"\nData tercatat hingga {format_date(prediction.latest_data_date)}."
+    if incomplete_comparison:
+        report["answer"] += " Cakupan perbandingan data simulasi belum lengkap. Periksa kelengkapan catatan sebelum menyimpulkan tren bisnis."
+    failure = "Periksa konfigurasi layanan dan ketersediaan data."
     if advisor and facts:
         try:
             recommendations = advisor.generate(json.dumps(payload, ensure_ascii=False)).recommendations
@@ -283,9 +294,23 @@ def add_gemini_advice(advisor: GeminiBusinessAdvisor | None, report: dict, summa
             return {**report, "answer": report["answer"] + "\n\nRekomendasi Gemini:\n" + "\n".join(lines),
                     "generation_provider": "gemini", "generation_model": advisor.model,
                     "sources": [*sources, {"id": "gemini-business-advice", "title": "Gemini · rekomendasi berdasarkan ringkasan operasional", "version": advisor.model}]}
-        except (errors.APIError, httpx2.HTTPError, ValueError):
-            pass
-    return {**report, "status": "partial_answer", "answer": report["answer"] + "\n\nRekomendasi Gemini belum tersedia. Coba lagi setelah layanan Gemini dapat diakses."}
+        except errors.APIError as error:
+            logger.warning("Gemini advice request failed (status=%s)", error.code)
+            if error.code == 429:
+                failure = "Batas permintaan atau kuota Gemini tercapai. Coba kembali setelah kuota tersedia."
+            elif error.code in (401, 403):
+                failure = "Akses Gemini ditolak. Hubungi pengelola untuk memeriksa konfigurasi."
+            elif error.code in (408, 504):
+                failure = "Gemini terlalu lama merespons. Coba lagi nanti."
+            else:
+                failure = "Gemini mengalami kendala layanan. Coba lagi nanti."
+        except httpx2.TimeoutException:
+            failure = "Gemini terlalu lama merespons. Coba lagi nanti."
+        except httpx2.HTTPError:
+            failure = "Gemini tidak dapat dihubungi. Coba lagi nanti."
+        except ValueError:
+            failure = "Respons Gemini belum lolos pemeriksaan data. Coba lagi."
+    return {**report, "status": "partial_answer", "answer": report["answer"] + "\n\nRekomendasi Gemini belum tersedia. " + failure}
 
 
 @asynccontextmanager
@@ -310,7 +335,7 @@ async def lifespan(app: FastAPI):
             app.state.rag = RagService(OllamaModels(client, model))
             if app.state.hybrid and api_key and gemini_model:
                 gemini_client = stack.enter_context(genai.Client(
-                    api_key=api_key, http_options=types.HttpOptions(timeout=25_000, retry_options=types.HttpRetryOptions(attempts=1)),
+                    api_key=api_key, http_options=types.HttpOptions(timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)),
                 ))
                 app.state.advisor = GeminiBusinessAdvisor(gemini_client, gemini_model)
             yield

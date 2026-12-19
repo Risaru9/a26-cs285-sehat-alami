@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
-import pool from '../config/database.js';
+import pool from '../src/config/database.js';
+import {newPasswordValid} from '../src/config/authSecurity.js';
 
 dotenv.config();
 
@@ -11,6 +12,7 @@ const createOwner = async () => {
     if (!OWNER_NAME || !OWNER_USERNAME || !OWNER_PASSWORD) {
       throw new Error('Data Owner belum lengkap di file .env');
     }
+    if(!newPasswordValid(OWNER_PASSWORD))throw new Error('Password Owner minimal 15 karakter dan maksimal 72 byte UTF-8');
 
     const existingUser = await pool.query(
       'SELECT id FROM users WHERE username = $1',

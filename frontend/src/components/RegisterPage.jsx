@@ -6,124 +6,51 @@ import '../styles/RegisterPage.css';
 import { apiRequest } from '../chatApi';
 
 function RegisterPage() {
-  const [role, setRole] = useState('Admin');
   const [message, setMessage] = useState('');
-
-  const [busy,setBusy]=useState(false);
+  const [busy, setBusy] = useState(false);
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-
-    if (formData.get('password') !== formData.get('confirmPassword')) {
-      setMessage('Konfirmasi password tidak sama.');
-      return;
+    const fields = new FormData(event.currentTarget);
+    const password = String(fields.get('password'));
+    if (password !== fields.get('confirmPassword')) {
+      setMessage('Konfirmasi password tidak sama.'); return;
     }
-
-    setBusy(true);
+    if ([...password].length < 15 || new TextEncoder().encode(password).length > 72) {
+      setMessage('Password minimal 15 karakter dan maksimal 72 byte UTF-8.'); return;
+    }
+    setBusy(true); setMessage('');
     try {
-      await apiRequest('/auth/register',{method:'POST',body:{name:String(formData.get('fullName')).trim(),username:String(formData.get('username')).trim(),email:String(formData.get('email')).trim(),password:formData.get('password'),role:role.toLowerCase(),invitation_code:formData.get('invitationCode')}});
-      window.location.href='/login?registered=1';
-    }catch(error){setMessage(error.message);}finally{setBusy(false);}
+      await apiRequest('/auth/register', {
+        method: 'POST',
+        body: { name: String(fields.get('fullName')).trim(), username: String(fields.get('username')).trim(),
+          email: String(fields.get('email')).trim(), password, invitation_code: String(fields.get('invitationCode')).trim() }
+      });
+      window.location.href = '/login?registered=1';
+    } catch (error) { setMessage(error.message); } finally { setBusy(false); }
   };
-
   return (
     <main className="login-page">
       <div className="login-layout">
         <div className="login-brand">
           <img src={logo} alt="Sehat Alami Beauty & Health" />
-          <div className="login-brand-copy">
-            <h2>Sistem operasional Sehat Alami</h2>
-            <p>Booking, rekam medis, dan analisis pelanggan dalam satu tempat.</p>
-          </div>
+          <div className="login-brand-copy"><h2>Sistem operasional Sehat Alami</h2><p>Booking, rekam medis, dan analisis pelanggan dalam satu tempat.</p></div>
         </div>
-
         <section className="login-card register-card" aria-labelledby="register-title">
           <header className="login-heading">
-            <h1 id="register-title">Daftar Akun</h1>
-            <p>
-              {role === 'Admin'
-                ? 'Buat akun baru untuk mengakses sistem'
-                : 'Buat akun baru sebagai owner untuk mengakses semua sistem'}
-            </p>
+            <h1 id="register-title">Aktivasi Akun Admin</h1>
+            <p>Minta undangan dari Owner. Kode berlaku 24 jam dan dapat digunakan sekali, bersama username serta email yang tertera pada undangan.</p>
           </header>
-
           <form className="login-form register-form" onSubmit={handleSubmit}>
-            <label className="login-input"><span className="login-field-label">Username</span><input name="username" type="text" autoComplete="username" minLength={3} pattern="[A-Za-z0-9]+" required placeholder="Username"/></label>
-            <label className="login-input"><span className="login-field-label">Kode undangan</span><input name="invitationCode" type="password" required placeholder="Kode dari pengelola"/></label>
-            <label className="login-input">
-              <span className="login-field-label">Nama Lengkap</span>
-              <input
-                type="text"
-                name="fullName"
-                placeholder="Nama Lengkap"
-                autoComplete="name"
-                required
-              />
-            </label>
-
-            <label className="login-input">
-              <span className="login-field-label">Email</span>
-              <input
-                type="email"
-                name="email"
-                placeholder="Email"
-                autoComplete="email"
-                required
-              />
-            </label>
-
-            <label className="login-input">
-              <span className="login-field-label">Password</span>
-              <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                autoComplete="new-password" minLength={8} maxLength={72}
-                required
-              />
-            </label>
-
-            <label className="login-input">
-              <span className="login-field-label">Konfirmasi Password</span>
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Konfirmasi Password"
-                autoComplete="new-password" minLength={8} maxLength={72}
-                required
-              />
-            </label>
-
-            <div className="login-role-switch" role="group" aria-label="Pilih jenis akun">
-              {['Admin', 'Owner'].map((option) => (
-                <button
-                  type="button"
-                  className={role === option ? 'selected' : ''}
-                  aria-pressed={role === option}
-                  key={option}
-                  onClick={() => {
-                    setRole(option);
-                    setMessage('');
-                  }}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-
-            <button type="submit" className="login-submit" disabled={busy}>
-              Daftar Akun <ArrowRight size={18} aria-hidden="true" />
-            </button>
-
-            <p className="login-signup">
-              Sudah punya akun ?{' '}
-              <a href="/login" className="login-text-button">
-                Masuk disini
-              </a>
-            </p>
-            <p className="login-message" role="status" aria-live="polite">
-              {message}
-            </p>
+            <label className="login-input"><span className="login-field-label">Username dari undangan</span><input name="username" type="text" autoComplete="username" minLength={3} maxLength={50} pattern="[A-Za-z0-9]+" required placeholder="Username"/></label>
+            <label className="login-input"><span className="login-field-label">Kode undangan sekali pakai</span><input name="invitationCode" type="password" minLength={32} maxLength={32} autoComplete="off" required placeholder="Kode pribadi dari Owner"/></label>
+            <label className="login-input"><span className="login-field-label">Nama lengkap</span><input type="text" name="fullName" placeholder="Nama lengkap" autoComplete="name" maxLength={100} required/></label>
+            <label className="login-input"><span className="login-field-label">Email dari undangan</span><input type="email" name="email" placeholder="Email" autoComplete="email" maxLength={120} required/></label>
+            <label className="login-input"><span className="login-field-label">Password</span><input type="password" name="password" placeholder="Minimal 15 karakter" autoComplete="new-password" minLength={15} maxLength={72} required/></label>
+            <label className="login-input"><span className="login-field-label">Konfirmasi Password</span><input type="password" name="confirmPassword" placeholder="Konfirmasi Password" autoComplete="new-password" minLength={15} maxLength={72} required/></label>
+            <small>Gunakan frasa sandi yang unik dan mudah Anda ingat.</small>
+            <button type="submit" className="login-submit" disabled={busy}>{busy?'Memverifikasi undangan...':'Aktifkan Akun'} <ArrowRight size={18} aria-hidden="true" /></button>
+            <p className="login-signup">Sudah punya akun? <a href="/login" className="login-text-button">Masuk</a></p>
+            <p className="login-message" role="status" aria-live="polite">{message}</p>
           </form>
         </section>
       </div>

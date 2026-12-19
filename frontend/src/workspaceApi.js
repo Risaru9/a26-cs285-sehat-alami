@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { apiRequest, getAuth } from './chatApi';
+import { apiRequest } from './chatApi';
 
-export const request = (path, options = {}) => apiRequest(path, { token: getAuth()?.accessToken, ...options });
+export const request = (path, options = {}) => apiRequest(path, options);
 export function useResource(path, fallback) {
   const [data, setData] = useState(fallback);
   const [error, setError] = useState('');

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { test } from 'node:test';
 import app from '../src/app.js';
 import pool from '../src/config/database.js';
@@ -98,10 +97,10 @@ test('Supabase integration uses real queries and rolls back synthetic fixtures',
     const ownerResult = await client.query(
       `
         INSERT INTO users (name, username, password, role)
-        VALUES ('Synthetic DB Integration Owner', $1, 'not-a-real-password', 'owner')
+        VALUES ('Synthetic DB Integration Owner', $1, $2, 'owner')
         RETURNING id
       `,
-      [`${username}_owner`]
+      [`${username}_owner`,await bcrypt.hash(`db_it_owner_${fixtureKey}`,4)]
     );
     const fixtureIds = {
       admin: String(adminResult.rows[0].id),
@@ -117,14 +116,11 @@ test('Supabase integration uses real queries and rolls back synthetic fixtures',
       FROM (SELECT CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta' AS local_now) AS clock
     `);
     const dates = dateResult.rows[0];
-    const ownerToken = jwt.sign(
-      { id: fixtureIds.owner, role: 'owner' },
-      process.env.JWT_SECRET,
-      { expiresIn: '5m' }
-    );
-
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
+    const ownerLogin=await request('/api/auth/login',{method:'POST',body:{username:`${username}_owner`,password:`db_it_owner_${fixtureKey}`}});
+    assert.equal(ownerLogin.status,200);
+    const ownerToken=ownerLogin.body.data.accessToken;
 
     const unauthenticated = await request(
       `/api/dashboard/summary?date_from=${dates.service_date}&date_to=${dates.booking_date}`

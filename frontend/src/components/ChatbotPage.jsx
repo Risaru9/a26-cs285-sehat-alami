@@ -24,7 +24,6 @@ function ChatConversation({ auth, onLogout }) {
   const sessionKey = 'sehat-chat-session-' + auth.user.id;
   const sessionId = useRef(sessionStorage.getItem(sessionKey));
   const sending = useRef(false);
-  const token = auth.accessToken;
 
   const sendQuestion = useCallback(async (question) => {
     const cleanQuestion = question.trim();
@@ -44,7 +43,6 @@ function ChatConversation({ auth, onLogout }) {
     try {
       if (!sessionId.current) {
         const session = await apiRequest('/chat/sessions', {
-          token,
           method: 'POST',
           body: { session_title: cleanQuestion.slice(0, 150) },
         });
@@ -53,7 +51,6 @@ function ChatConversation({ auth, onLogout }) {
       }
 
       const result = await apiRequest('/chat/sessions/messages', {
-        token,
         method: 'POST',
         body: { session_id: sessionId.current, question: cleanQuestion },
       });
@@ -74,14 +71,14 @@ function ChatConversation({ auth, onLogout }) {
       sending.current = false;
       setBusy(false);
     }
-  }, [token, sessionKey, onLogout]);
+  }, [sessionKey, onLogout]);
 
   useEffect(() => {
     let active = true;
     async function initialize() {
       try {
         const history = sessionId.current
-          ? await apiRequest('/chat/sessions/' + sessionId.current + '/messages', { token })
+          ? await apiRequest('/chat/sessions/' + sessionId.current + '/messages')
           : await Promise.resolve({ messages: [] });
         if (!active) return;
         setMessages(history.messages);
@@ -111,7 +108,7 @@ function ChatConversation({ auth, onLogout }) {
     }
     initialize();
     return () => { active = false; };
-  }, [token, sessionKey, onLogout, sendQuestion]);
+  }, [sessionKey, onLogout, sendQuestion]);
 
   useEffect(() => {
     const conversation = conversationRef.current;

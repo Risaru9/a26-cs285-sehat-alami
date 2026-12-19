@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import pool from '../src/config/database.js';
+import {newPasswordValid} from '../src/config/authSecurity.js';
 
 dotenv.config();
 
@@ -11,6 +12,7 @@ const createAdmin = async () => {
     if (!ADMIN_NAME || !ADMIN_USERNAME || !ADMIN_PASSWORD) {
       throw new Error('Data Admin belum lengkap di file .env');
     }
+    if(!newPasswordValid(ADMIN_PASSWORD))throw new Error('Password Admin minimal 15 karakter dan maksimal 72 byte UTF-8');
 
     const existingUser = await pool.query(
       'SELECT id FROM users WHERE username = $1',

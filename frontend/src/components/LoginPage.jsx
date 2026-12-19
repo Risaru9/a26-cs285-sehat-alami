@@ -2,11 +2,16 @@ import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import logo from '../assets/logo baru 1.png';
 import '../styles/LoginPage.css';
-import { apiRequest, authKey } from '../chatApi';
+import { apiRequest, storeAuth } from '../chatApi';
 
 function LoginPage() {
-  const [role, setRole] = useState('Admin');
-  const [message, setMessage] = useState(new URLSearchParams(window.location.search).has('registered')?'Akun berhasil didaftarkan. Silakan masuk.':'');
+  const [message, setMessage] = useState(()=>{
+    const params=new URLSearchParams(window.location.search);
+    if(params.has('registered'))return 'Akun berhasil didaftarkan. Silakan masuk.';
+    if(params.has('expired'))return 'Sesi Anda berakhir. Silakan masuk kembali.';
+    if(params.has('password_changed'))return 'Password diperbarui. Masuk dengan password baru.';
+    return '';
+  });
 
   const [busy, setBusy] = useState(false);
   const handleSubmit = async (event) => {
@@ -17,13 +22,9 @@ function LoginPage() {
     try {
       const auth = await apiRequest('/auth/login', {
         method: 'POST',
-        body: { username: String(form.get('username')).trim(), password: form.get('password') },
+        body: { username: String(form.get('username')).trim(), password: form.get('password'),session_mode:'browser' },
       });
-      if (auth.user.role !== role.toLowerCase()) {
-        setMessage('Pilih jenis akun yang sesuai dengan akun Anda.');
-        return;
-      }
-      sessionStorage.setItem(authKey, JSON.stringify(auth));
+      storeAuth(auth);
       window.location.href = '/dashboard';
     } catch (error) {
       setMessage(error.message);
@@ -47,9 +48,7 @@ function LoginPage() {
           <header className="login-heading">
             <h1 id="login-title">Selamat Datang !</h1>
             <p>
-              {role === 'Admin'
-                ? 'Masuk dengan akun anda untuk mengelola data dan pelayanan'
-                : 'Masuk dengan akun owner untuk mengakses semua sistem'}
+              Masuk dengan akun Owner atau Admin yang telah terdaftar.
             </p>
           </header>
 
@@ -61,6 +60,7 @@ function LoginPage() {
                 name="username"
                 placeholder="Username"
                 autoComplete="username"
+                maxLength={50}
                 required
               />
             </label>
@@ -72,6 +72,7 @@ function LoginPage() {
                 name="password"
                 placeholder="Password"
                 autoComplete="current-password"
+                maxLength={72}
                 required
               />
             </label>
@@ -80,27 +81,10 @@ function LoginPage() {
               <button
                 type="button"
                 className="login-text-button"
-                onClick={() => setMessage('Hubungi pengelola akun untuk mengatur ulang password.')}
+                onClick={() => setMessage('Hubungi Owner atau pengelola sistem secara pribadi untuk verifikasi identitas dan pemulihan akun. Jangan mengirim password lama.')}
               >
                 Lupa Password ?
               </button>
-            </div>
-
-            <div className="login-role-switch" role="group" aria-label="Pilih jenis akun">
-              {['Admin', 'Owner'].map((option) => (
-                <button
-                  type="button"
-                  className={role === option ? 'selected' : ''}
-                  aria-pressed={role === option}
-                  key={option}
-                  onClick={() => {
-                    setRole(option);
-                    setMessage('');
-                  }}
-                >
-                  {option}
-                </button>
-              ))}
             </div>
 
             <button type="submit" className="login-submit" disabled={busy}>
@@ -114,7 +98,7 @@ function LoginPage() {
             </div>
 
             <a href="/register" className="login-register">
-              Daftar Akun
+              Aktivasi Akun Admin dengan Undangan
             </a>
             <p className="login-message" role="status" aria-live="polite">
               {message}

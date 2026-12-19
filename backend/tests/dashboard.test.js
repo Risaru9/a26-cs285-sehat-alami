@@ -4,6 +4,9 @@ import { after, test } from 'node:test';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import jwt from 'jsonwebtoken';
+import {randomUUID} from 'node:crypto';
+import authModel from '../src/models/authModel.js';
+import {jwtOptions} from '../src/config/authSecurity.js';
 import app from '../src/app.js';
 import pool from '../src/config/database.js';
 
@@ -11,6 +14,9 @@ process.env.JWT_SECRET = 'test-only-secret';
 
 const originalQuery = pool.query;
 const originalConnect = pool.connect;
+const originalSession=authModel.getActiveSession;
+const sessions=new Map();
+authModel.getActiveSession=async(id,userId)=>sessions.get(id)?.id===userId?sessions.get(id):undefined;
 const server = app.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const port = server.address().port;
@@ -18,12 +24,16 @@ const port = server.address().port;
 after(async () => {
   pool.query = originalQuery;
   pool.connect = originalConnect;
+  authModel.getActiveSession=originalSession;
   await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
 });
 
-const tokenFor = (role) => jwt.sign({ id: 1, role }, process.env.JWT_SECRET);
+const tokenFor = role=>{
+  const sid=randomUUID();sessions.set(sid,{id:'1',role});
+  return jwt.sign({id:'1',role},process.env.JWT_SECRET,{...jwtOptions,jwtid:sid,expiresIn:'5m'});
+};
 
 const request = (method, path, token, body) =>
   new Promise((resolve, reject) => {

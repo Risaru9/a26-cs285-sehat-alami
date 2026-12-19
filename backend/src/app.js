@@ -10,12 +10,17 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import patientFeatureRoutes from './routes/patientFeatureRoutes.js';
 import chatSessionRoutes from './routes/chatSessionRoutes.js';
 import workspaceRoutes from './routes/workspaceRoutes.js';
+import adminAccessRoutes from './routes/adminAccessRoutes.js';
 import notFoundHandler from './middlewares/notFoundHandler.js';
 import errorHandler from './middlewares/errorHandler.js';
+import {allowedOrigins,production} from './config/authSecurity.js';
 
 const app = express();
 
-app.use(cors());
+if(production()&&process.env.TRUST_PROXY_HOPS)app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS));
+app.disable('x-powered-by');
+app.use(cors({origin:(origin,callback)=>callback(null,!!origin&&allowedOrigins().includes(origin)),credentials:true}));
+app.use((_req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});next();});
 app.use(express.json({limit: '2mb'}));
 
 app.get('/', (req, res) => {
@@ -35,6 +40,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/patient-features', patientFeatureRoutes);
 app.use('/api/chat/sessions', chatSessionRoutes);
 
+app.use('/api',adminAccessRoutes);
 app.use('/api', workspaceRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
