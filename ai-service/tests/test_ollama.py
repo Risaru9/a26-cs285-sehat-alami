@@ -31,6 +31,9 @@ class OllamaTests(unittest.TestCase):
             patch.dict(
                 os.environ,
                 {
+                    "APP_ENV": "test",
+                    "AI_SERVICE_API_KEY": "",
+                    "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
                     "CHAT_PROVIDER": "ollama",
                     "GEMINI_API_KEY": "must-not-be-used",
                 },
@@ -50,7 +53,7 @@ class OllamaTests(unittest.TestCase):
         self.performance_advice = "Cek catatan konfirmasi reservasi dan pengingat pada dashboard."
 
     def respond(self, request):
-        payload = json.loads(request.content)
+        payload = json.loads(request.content) if request.content else {}
         path = request.url.path
         self.requests.append((path, payload))
         self.assertEqual(request.url.host, "127.0.0.1")
@@ -58,6 +61,8 @@ class OllamaTests(unittest.TestCase):
         self.assertNotIn("must-not-be-used", request.content.decode())
         if self.break_provider:
             return httpx2.Response(404, json={"error": "local-model-missing"})
+        if path == "/api/tags":
+            return httpx2.Response(200, json={"models": [{"name": name} for name in (OLLAMA_CHAT_MODEL, OLLAMA_EMBED_MODEL)]})
         if path == "/api/embed":
             self.assertEqual(payload["model"], OLLAMA_EMBED_MODEL)
             vectors = []
@@ -104,6 +109,20 @@ class OllamaTests(unittest.TestCase):
                 "message": {"content": json.dumps({"answer": answer, "source_ids": source_ids})},
             },
         )
+
+    def test_production_readiness_checks_installed_models_and_service_access(self):
+        env = {"APP_ENV": "production", "CHAT_PROVIDER": "hybrid", "AI_SERVICE_API_KEY": "test-service-secret-for-auth-check"}
+        with patch.dict(os.environ, env), TestClient(app) as http:
+            self.assertEqual(http.get("/ready").status_code, 401)
+            self.assertEqual(http.get("/chat").status_code, 404)
+            request = {"question": "Berapa menit sebelum jadwal booking pengingat disiapkan?"}
+            self.assertEqual(http.post("/chat/answer", json=request).status_code, 401)
+            self.assertFalse(self.requests)
+            headers = {"X-API-Key": env["AI_SERVICE_API_KEY"]}
+            self.assertEqual(http.get("/ready", headers=headers).status_code, 200)
+            self.assertEqual(http.post("/chat/answer", headers=headers, json=request).json()["generation_provider"], "qwen")
+            self.break_provider = True
+            self.assertEqual(http.get("/ready", headers=headers).status_code, 503)
 
     def test_local_flow_uses_default_model_and_reuses_index(self):
         with TestClient(app) as http:
@@ -202,7 +221,10 @@ class OllamaTests(unittest.TestCase):
 
     def test_hybrid_uses_gemini_for_aggregate_advice_and_qwen_for_retrieval(self):
         generate = self.gemini.return_value.__enter__.return_value.models.generate_content
-        generate.return_value.text = json.dumps({"recommendations": [{"metric": "absent_bookings", "insight": "Ketidakhadiran tercatat dan perlu ditinjau.", "action": self.performance_advice}]})
+        generate.return_value.text = json.dumps({"recommendations": [
+            {"metric": "absent_bookings", "insight": "Ketidakhadiran tercatat dan perlu ditinjau.", "action": self.performance_advice},
+            {"metric": "invented_metric", "insight": "Metrik ini tidak tersedia pada ringkasan.", "action": "Saran ini tidak boleh ditampilkan."},
+        ]})
         question = "Bagaimana performa bisnis hari ini dan apa yang perlu diprioritaskan? catatan-internal-123"
         with patch.dict(os.environ, {"CHAT_PROVIDER": "hybrid", "GEMINI_MODEL": "test-gemini"}), TestClient(app) as http:
             self.assertTrue(http.get("/health").json()["insight_configured"])
@@ -210,10 +232,13 @@ class OllamaTests(unittest.TestCase):
             self.assertEqual(result["generation_provider"], "gemini")
             self.assertIn("booking tidak hadir: 2", result["answer"])
             self.assertIn(self.performance_advice, result["answer"])
+            self.assertNotIn("Saran ini tidak boleh ditampilkan", result["answer"])
             self.assertFalse(self.requests)
             contents = generate.call_args.kwargs["contents"]
             self.assertNotIn("catatan-internal-123", contents)
             self.assertEqual(json.loads(contents)["fakta"]["absent_bookings"]["nilai"], 2)
+            metric = generate.call_args.kwargs["config"].response_json_schema["$defs"]["BusinessRecommendation"]["properties"]["metric"]
+            self.assertEqual(set(metric["enum"]), set(json.loads(contents)["fakta"]))
             self.assertEqual(generate.call_count, 1)
             reply = http.post("/chat/answer", json={"question": "Pengingat booking muncul berapa menit sebelum jadwal?", "context": BACKEND_CONTEXT}).json()
             self.assertEqual(reply["generation_provider"], "qwen")

@@ -2,19 +2,22 @@ import json
 import logging
 import os
 import re
+import secrets
 from collections import Counter
 from contextlib import ExitStack, asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 import faiss
 import httpx2
 import numpy as np
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from google.genai import errors, types
@@ -23,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from .intents import OUT_OF_SCOPE, classify_intent, normalize_question, train_intent
 from .operational_context import METRIC_LABELS, OperationalContext, answer_backend_context
-from .providers import GEMINI_BUSINESS_MODEL, OLLAMA_CHAT_MODEL, ChatModels, GeminiBusinessAdvisor, GeminiModels, GroundedAnswer, OllamaModels
+from .providers import GEMINI_BUSINESS_MODEL, OLLAMA_CHAT_MODEL, OLLAMA_EMBED_MODEL, ChatModels, GeminiBusinessAdvisor, GeminiModels, GroundedAnswer, OllamaModels
 from .question_policy import CODING, FINANCE_WORDS, PERIOD_HINT, SENSITIVE, check_question, policy_reply
 from .visit_stats import SOURCE as VISIT_SOURCE
 from .visit_stats import WIB, answer_visit_stats, booking_events, matched_month_windows, service_visit_counts, format_date, visit_comparison_lines
@@ -285,9 +288,11 @@ def add_gemini_advice(advisor: GeminiBusinessAdvisor | None, report: dict, summa
                 if (recommendation.metric not in labels or recommendation.metric in seen or min(len(action),len(insight)) < 8
                     or re.search(r"\d|```", combined) or FINANCE_WORDS.search(combined.casefold())
                     or CODING.search(combined.casefold()) or SENSITIVE.search(combined.casefold())):
-                    raise ValueError("Invalid business recommendation")
+                    continue
                 seen.add(recommendation.metric)
                 lines.append(f"• {labels[recommendation.metric]} — {insight}\n  Tindakan: {action}")
+            if not lines:
+                raise ValueError("No valid business recommendation")
             sources = list(report["sources"])
             if prediction and any(key.startswith("prediction_") for key in seen) and not any(source["id"] == "prediction-summary" for source in sources):
                 sources.append({"id": "prediction-summary", "title": "Ringkasan hasil model kunjungan ulang DS", "version": prediction.model_version})
@@ -308,7 +313,8 @@ def add_gemini_advice(advisor: GeminiBusinessAdvisor | None, report: dict, summa
             failure = "Gemini terlalu lama merespons. Coba lagi nanti."
         except httpx2.HTTPError:
             failure = "Gemini tidak dapat dihubungi. Coba lagi nanti."
-        except ValueError:
+        except ValueError as error:
+            logger.warning("Gemini advice rejected (type=%s)", type(error).__name__)
             failure = "Respons Gemini belum lolos pemeriksaan data. Coba lagi."
     return {**report, "status": "partial_answer", "answer": report["answer"] + "\n\nRekomendasi Gemini belum tersedia. " + failure}
 
@@ -321,21 +327,31 @@ async def lifespan(app: FastAPI):
     app.state.intent_model = None
     app.state.hybrid = provider == "hybrid"
     app.state.advisor = None
+    app.state.service_key = os.getenv("AI_SERVICE_API_KEY", "").encode()
+    production = os.getenv("APP_ENV") == "production"
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", GEMINI_BUSINESS_MODEL).strip()
+    if production and (not app.state.hybrid or not re.fullmatch(rb"[\x21-\x7e]{32,}", app.state.service_key)
+                       or not api_key or not gemini_model):
+        raise ValueError("Production AE requires hybrid mode, AI_SERVICE_API_KEY, and Gemini configuration")
     if provider in {"ollama", "hybrid"}:
         model = os.getenv("OLLAMA_CHAT_MODEL", OLLAMA_CHAT_MODEL).strip()
         if not model or model.lower().endswith((":cloud", "-cloud")):
             raise ValueError("OLLAMA_CHAT_MODEL must name an installed local model")
+        ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip()
+        url = urlsplit(ollama_url)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username is not None or url.path not in ("", "/") or url.query or url.fragment:
+            raise ValueError("OLLAMA_BASE_URL must be an HTTP(S) origin without credentials")
         with ExitStack() as stack:
             client = stack.enter_context(httpx2.Client(
-                base_url="http://127.0.0.1:11434", timeout=httpx2.Timeout(100.0, connect=2.0), trust_env=False,
+                base_url=ollama_url, timeout=httpx2.Timeout(100.0, connect=2.0), trust_env=False,
             ))
             app.state.intent_model = train_intent()
             app.state.rag = RagService(OllamaModels(client, model))
             if app.state.hybrid and api_key and gemini_model:
                 gemini_client = stack.enter_context(genai.Client(
-                    api_key=api_key, http_options=types.HttpOptions(timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)),
+                    api_key=api_key, http_options=types.HttpOptions(timeout=40_000, retry_options=types.HttpRetryOptions(
+                        attempts=2, initial_delay=1, max_delay=2, http_status_codes=[500, 502, 503])),
                 ))
                 app.state.advisor = GeminiBusinessAdvisor(gemini_client, gemini_model)
             yield
@@ -363,7 +379,9 @@ app.mount("/chat-assets", StaticFiles(directory=chat_ui), name="chat_assets")
 
 
 @app.get("/chat", include_in_schema=False)
-def chat_page():
+def chat_page(request: Request):
+    if request.app.state.service_key:
+        raise HTTPException(404)
     return FileResponse(chat_ui / "index.html", media_type="text/html")
 
 
@@ -386,7 +404,33 @@ def health(request: Request):
             "insight_configured": request.app.state.advisor is not None}
 
 
-@app.post("/chat/answer")
+service_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def authorize_backend(request: Request, key: Annotated[str | None, Depends(service_header)]):
+    expected = request.app.state.service_key
+    if expected and (not key or not secrets.compare_digest(key.encode(), expected)):
+        raise HTTPException(401, "Autentikasi layanan diperlukan")
+
+
+@app.get("/ready", dependencies=[Depends(authorize_backend)])
+def ready(request: Request):
+    state = request.app.state
+    ollama_ready = False
+    if state.rag is not None and isinstance(state.rag.models, OllamaModels):
+        models = state.rag.models
+        try:
+            response = models.client.get("/api/tags", timeout=3)
+            response.raise_for_status()
+            installed = {item.get("name") for item in response.json()["models"]}
+            ollama_ready = {models.model, OLLAMA_EMBED_MODEL}.issubset(installed)
+        except (httpx2.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    checks = {"qwen_models_installed": ollama_ready, "gemini_configured": state.advisor is not None}
+    return JSONResponse(status_code=200 if all(checks.values()) else 503, content=checks)
+
+
+@app.post("/chat/answer", dependencies=[Depends(authorize_backend)])
 def chat(request: Request, payload: TopicRequest | QuestionRequest):
     service = request.app.state.rag
     try:

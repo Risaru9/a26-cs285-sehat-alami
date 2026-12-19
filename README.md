@@ -4,12 +4,7 @@ Capstone Asah 2026 · Tim A26-CS285
 
 Sehat Alami adalah aplikasi internal praktik akupunktur untuk membantu admin mencatat booking, mencari riwayat pasien, dan menerima pengingat jadwal. Dashboard menampilkan aktivitas kunjungan, prediksi kunjungan ulang, serta insight bisnis melalui Gemini API. Chatbot menggunakan Gemini untuk rekomendasi berbasis agregat dan Qwen lokal + FAISS RAG untuk pertanyaan referensi operasional nonklinis.
 
-Backend Express/PostgreSQL kini memiliki implementasi route, tes, dokumentasi,
-dan Postman collection; lihat [panduan backend](backend/README.md). Frontend,
-Data Science, dan AI Service masih tahap awal. Kontrak eksternal DS, AE/AI,
-dan delivery notifikasi belum tersedia, jadi integrasi tersebut belum
-dinyatakan selesai. DDL yang diberikan untuk database ada di
-[database/schema.sql](database/schema.sql).
+Frontend, Express/PostgreSQL, FastAPI AE, dan layanan prediksi DS terintegrasi serta diuji secara lokal. Pengingat booking tersedia di aplikasi. Lihat [integrasi lokal](docs/local-integration.md) untuk menjalankan demo, [panduan staging](docs/deploy-staging.md) untuk konfigurasi hosting, dan [backend](backend/README.md) untuk endpoint dan pengujian.
 
 | Bagian | Stack rencana | Tanggung jawab awal |
 | --- | --- | --- |

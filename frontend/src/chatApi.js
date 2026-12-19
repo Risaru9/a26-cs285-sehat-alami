@@ -4,7 +4,7 @@ export const pendingKey = 'sehat-chat-question';
 export async function apiRequest(path, { method = 'GET', body } = {}) {
   let response;
   try {
-    response = await fetch((import.meta.env.VITE_API_BASE_URL || '/api') + path, {
+    response = await fetch('/api' + path, {
       method,
       credentials:'include',
       headers: {

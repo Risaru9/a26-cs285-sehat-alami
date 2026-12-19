@@ -1,3 +1,4 @@
+import json
 from typing import Protocol
 
 import httpx2
@@ -8,7 +9,7 @@ from pydantic import BaseModel, Field
 
 OLLAMA_CHAT_MODEL = "qwen2.5:1.5b-instruct-q4_K_M"
 OLLAMA_EMBED_MODEL = "qwen3-embedding:0.6b"
-GEMINI_BUSINESS_MODEL = "gemini-3.8-flash"
+GEMINI_BUSINESS_MODEL = "gemini-3.5-flash-lite"
 SYSTEM_INSTRUCTION = (
     "Tulis jawaban langsung dalam bahasa Indonesia hanya dari referensi simulasi. "
     "Jangan menyalin pertanyaan sebagai jawaban. Jika diminta daftar, sebutkan item yang ada di referensi. "
@@ -41,8 +42,8 @@ class GroundedAnswer(BaseModel):
 
 class BusinessRecommendation(BaseModel):
     metric: str = Field(min_length=1, max_length=64)
-    insight: str = Field(min_length=8, max_length=240)
-    action: str = Field(min_length=8, max_length=300)
+    insight: str = Field(min_length=8, max_length=240, description="Interpretasi singkat dalam bahasa Indonesia. Jangan menyalin angka, tanggal, atau persentase dari fakta.")
+    action: str = Field(min_length=8, max_length=300, description="Satu tindakan administratif dalam bahasa Indonesia tanpa angka atau data pribadi.")
 
 
 class BusinessAdvice(BaseModel):
@@ -55,6 +56,10 @@ class GeminiBusinessAdvisor:
         self.model = model
 
     def generate(self, context: str) -> BusinessAdvice:
+        schema = BusinessAdvice.model_json_schema()
+        schema["$defs"]["BusinessRecommendation"]["properties"]["metric"] = {
+            "type": "string", "enum": list(json.loads(context)["fakta"]),
+        }
         response = self.client.models.generate_content(
             model=self.model,
             contents=context,
@@ -74,10 +79,10 @@ class GeminiBusinessAdvisor:
                     "Isi action dengan langkah konkret saja. Bukti angka akan ditampilkan oleh aplikasi."
                 ),
                 response_mime_type="application/json",
-                response_schema=BusinessAdvice,
+                response_json_schema=schema,
                 temperature=0.2,
                 max_output_tokens=4096,
-                thinking_config=types.ThinkingConfig(thinking_level="LOW") if self.model==GEMINI_BUSINESS_MODEL else None,
+                thinking_config=types.ThinkingConfig(thinking_level="LOW") if self.model == "gemini-3.8-flash" else None,
             ),
         )
         return BusinessAdvice.model_validate_json(response.text or "")

@@ -1,5 +1,7 @@
 # Integrasi lokal Sehat Alami
 
+Untuk konfigurasi produksi dan pemeriksaan sebelum rilis, lihat [deploy staging](deploy-staging.md).
+
 Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, frontend `128a4b7` dengan UI yang sudah disepakati, DS `f0aa717`, dan AE dari branch lokal `feat/ai-chatbot-foundation`.
 
 ## Menjalankan
@@ -17,7 +19,7 @@ Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, fron
 2. Salin `backend/.env.example` ke `backend/.env`, isi DATABASE_URL, JWT_SECRET, APP_ORIGIN, AI_SERVICE_URL, PREDICTION_SERVICE_URL, PREDICTION_API_ENDPOINT dan PREDICTION_API_KEY. Gunakan `LOCAL_INTEGRATION_DB=true` hanya pada PostgreSQL loopback tanpa TLS. Owner membuat undangan Admin dari Pengaturan. Lihat [workflow akses akun](account-access.md).
 3. Dari root, jalankan `python backend/scripts/prepareDsSeed.py <path-json-lokal> <rekam_medis_bersih.csv>`. Argumen CSV rekam medis memasangkan nama lengkap dengan nomor RM yang unik. Dari backend, set LOCAL_ACCOUNT_PASSWORD dan jalankan `node scripts/seedDataScience.mjs <path-json-lokal>`. Seed hanya berjalan bila tabel pasien kosong.
 4. Jalankan ulang model DS menggunakan perintah yang sudah ada pada README DS (tanpa `--real-data`), keluarkan artefak ke folder runtime terpisah. Jalankan DS dengan `PREDICTION_API_KEY` dan `MODEL_PATH` pada port 8003.
-5. Jalankan Ollama dengan Qwen 2.5 1.5B dan model embedding Qwen 3 0.6B. Isi `ai-service/.env` (diabaikan Git) dengan `CHAT_PROVIDER=hybrid`, `GEMINI_API_KEY`, dan `GEMINI_MODEL`. Jalankan AE pada port 8002, backend dengan `npm start` (PORT=5103), dan frontend `npm run dev -- --host 127.0.0.1 --port 5178`.
+5. Jalankan Ollama dengan Qwen 2.5 1.5B dan model embedding Qwen 3 0.6B. Isi `ai-service/.env` (diabaikan Git) dengan `CHAT_PROVIDER=hybrid`, `GEMINI_API_KEY`, dan `GEMINI_MODEL`. Gunakan `AI_SERVICE_API_KEY` yang sama di backend dan AE. Jalankan AE pada port 8002, backend dengan `npm start` (PORT=5103), dan frontend `npm run dev -- --host 127.0.0.1 --port 5178`.
 
 ## Data dan perilaku
 

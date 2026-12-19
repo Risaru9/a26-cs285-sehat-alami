@@ -155,6 +155,9 @@ export async function runPredictionSnapshot(referenceDate) {
         }
       }));
     }
+    if (cohort.some(patient => patient.status === 'failed') && !cohort.some(patient => patient.score !== null)) {
+      throw new AppError('Semua skor gagal dihitung oleh layanan prediksi. Hasil terakhir tetap tersedia.', 503, 'PREDICTION_UNAVAILABLE');
+    }
     const priorities=rankScores(cohort);
     const simulated=simulation??(process.env.DATA_SOURCE_SIMULATED==='true');
     await client.query('BEGIN');transaction=true;

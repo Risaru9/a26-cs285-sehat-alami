@@ -14,7 +14,7 @@ class ChatTests(unittest.TestCase):
         self.enterContext(
             patch.dict(
                 os.environ,
-                {"CHAT_PROVIDER": "gemini", "GEMINI_API_KEY": "test-only", "GEMINI_MODEL": "demo-model"},
+                {"APP_ENV": "test", "AI_SERVICE_API_KEY": "", "CHAT_PROVIDER": "gemini", "GEMINI_API_KEY": "test-only", "GEMINI_MODEL": "demo-model"},
             )
         )
         self.provider = self.enterContext(patch("app.main.genai.Client"))

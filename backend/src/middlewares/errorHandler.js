@@ -1,10 +1,12 @@
 import AppError from '../utils/AppError.js';
 
 const errorHandler = (error, req, res, next) => {
+  const production = process.env.NODE_ENV === 'production';
   console.error('API Error:', {
     method: req.method,
-    path: req.originalUrl,
-    message: error.message,
+    ...(production
+      ? { route: req.route?.path || 'unmatched', code: error.code || error.name }
+      : { path: req.originalUrl, message: error.message }),
   });
 
   if (res.headersSent) {

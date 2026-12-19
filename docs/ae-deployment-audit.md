@@ -12,7 +12,7 @@ Sumber checklist: Asah 2026 Checklist Tech Stack, tab Tech Stack – 3 LP, kolom
 | D6 | Sumber data, model, library di README | Terpenuhi lokal | Tabel sumber README; data sintetis dan panduan rancangan ditandai. |
 | D7 | Fitur tambahan dengan API proprietary | Terpenuhi lokal | Gemini 3.8 Flash asli menjawab insight dashboard dan chatbot; bukti di [integrasi lokal](local-integration.md). |
 | D8 | Perbandingan minimal dua model/konfigurasi | Terpenuhi lokal | Holdout 62 pertanyaan, word TF-IDF 90,32% / 0,9180; char TF-IDF 95,16% / 0,9573 (akurasi / macro F1). |
-| D9 | REST API FastAPI terhubung online ke backend | Sebagian | Express–FastAPI terintegrasi lokal; URL deployment, private networking, autentikasi antarservice, timeout dan uji online belum tuntas. |
+| D9 | REST API FastAPI terhubung online ke backend | Sebagian | Express–FastAPI terintegrasi lokal dengan kunci antarservice dan timeout. URL host, jaringan privat dan pengujian online masih perlu diverifikasi. |
 
 ## Side Quest
 
@@ -36,7 +36,7 @@ Sumber checklist: Asah 2026 Checklist Tech Stack, tab Tech Stack – 3 LP, kolom
 
 1. Tuntaskan konfigurasi hosting: HTTPS origin tunggal frontend/backend, migrasi database, akun produksi unik, cookie Secure, rotasi secret melalui environment, dan layanan AE/DS privat. Autentikasi web telah diperkuat melalui [workflow akun](account-access.md); periksa keamanan pada domain deployment.
 2. Tentukan host AE yang sanggup menjalankan Qwen dan embedding lokal, atau host Ollama privat yang dapat diakses AE. Vercel preview frontend sendiri belum membuktikan akses Qwen/DS online.
-3. Batasi akses FastAPI AE dan DS melalui jaringan privat/authenticated gateway. Verifikasi pembatasan penggunaan AI per pengguna, timeout, kuota, dan biaya operasional pada deployment.
+3. Tempatkan FastAPI AE dan DS pada jaringan privat. Akses API generasi dan prediksi memakai kunci berbeda. Jalankan [pemeriksaan staging](deploy-staging.md) untuk memverifikasi autentikasi layanan, timeout, kuota, dan biaya operasional pada deployment.
 4. Konfirmasi dokumentasi data, contoh intent, referensi RAG, kebijakan tindak lanjut, dan penggunaan data simulasi bersama DS/PIC. Gunakan catatan kepemilikan dan persetujuan data sebelum memasukkan data asli.
 5. Jalankan uji end-to-end online: login, undangan, route role, prediksi DS, Gemini asli, Qwen RAG, 10 uji di luar konteks, error provider, dan Swagger; lampirkan bukti tanpa data pasien atau key.
 

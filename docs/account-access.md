@@ -21,7 +21,7 @@ Untuk menyiapkan akun Owner sebelum password dipilih, isi `OWNER_NAME` dan `OWNE
 ## Sebelum deployment
 
 - Terapkan migrasi `003_auth_security.sql` setelah migrasi sebelumnya. Akun yang sudah ada tetap tersedia; token lama perlu login ulang.
-- Gunakan `NODE_ENV=production`, `APP_ORIGIN=https://<domain-aplikasi>` dan `JWT_SECRET` acak minimal 32 byte. Pastikan frontend dan `/api` tersedia melalui origin HTTPS yang sama dengan reverse proxy. Jangan mengandalkan `VITE_API_BASE_URL` lintas situs untuk cookie `SameSite=Strict`. Aktifkan `TRUST_PROXY_HOPS` hanya jika jumlah reverse proxy tepercaya diketahui dan backend tidak bisa diakses dengan header proxy palsu.
+- Gunakan `NODE_ENV=production`, `APP_ORIGIN=https://<domain-aplikasi>` dan `JWT_SECRET` acak minimal 32 byte. Express melayani build frontend dan `/api` pada origin yang sama. Gunakan reverse proxy HTTPS dan set `TRUST_PROXY_HOPS` sesuai jumlah proxy tepercaya. Port backend hanya dapat dijangkau proxy. [Panduan staging](deploy-staging.md).
 - Siapkan akun produksi dengan password unik; akun pengembangan dan data pasien simulasi hanya untuk lingkungan demo. Batasi API AE/DS menjadi layanan privat yang dapat diakses backend, jaga API key di server, serta uji TLS, cookie Secure, akses berdasarkan role dan log out melalui domain deployment.
 - Jadwalkan pemeliharaan database untuk menghapus sesi dan penghitung login yang sudah kedaluwarsa. Query maintenance: `DELETE FROM auth_sessions WHERE expires_at < now();` dan `DELETE FROM auth_rate_limits WHERE expires_at < now();`.
 

@@ -17,7 +17,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 ### Mode hybrid (integrasi aplikasi)
 
-Pasang dan buka [Ollama untuk Windows](https://docs.ollama.com/windows) di mesin yang menjalankan FastAPI. Gunakan `CHAT_PROVIDER=hybrid` di `.env`, isi `GEMINI_API_KEY` dan atur `GEMINI_MODEL` (bawaan `gemini-3.8-flash`, sesuaikan dengan akun). Unduh kedua model lokal.
+Pasang dan buka [Ollama untuk Windows](https://docs.ollama.com/windows) di mesin yang menjalankan FastAPI. Gunakan `CHAT_PROVIDER=hybrid` di `.env`, isi `GEMINI_API_KEY` dan atur `GEMINI_MODEL` (bawaan `gemini-3.5-flash-lite`, sesuaikan dengan akun). Unduh kedua model lokal. Gunakan `OLLAMA_BASE_URL` jika Ollama berjalan pada host internal terpisah.
 
 ```powershell
 ollama pull qwen2.5:1.5b-instruct-q4_K_M
@@ -45,7 +45,7 @@ Jalankan API dengan bind lokal.
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --env-file .env
 ```
 
-Buka [chat lokal](http://127.0.0.1:8000/chat) dalam mode Ollama untuk mengetik pertanyaan bebas dan melihat jawaban, intent, dan rujukan. Riwayat percakapan tersedia selama halaman terbuka. Untuk memeriksa kontrak API, buka [Swagger UI lokal](http://127.0.0.1:8000/docs) atau kirim request dari terminal kedua.
+Buka [chat lokal](http://127.0.0.1:8000/chat) dalam mode pengembangan tanpa kunci antarservice untuk mengetik pertanyaan dan melihat jawaban, intent, dan rujukan. Pada mode dengan `AI_SERVICE_API_KEY`, gunakan UI aplikasi terintegrasi atau Swagger dengan header `X-API-Key`. Untuk memeriksa kontrak API, buka [Swagger UI lokal](http://127.0.0.1:8000/docs) atau kirim request dari terminal kedua. Contoh di bawah memakai konfigurasi pengembangan tanpa kunci.
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/chat/answer -ContentType 'application/json' -Body '{"topic":"booking_reminders"}'
@@ -63,7 +63,7 @@ Permintaan chat pertama membangun indeks FAISS di memori dari [referensi demo](a
 | Ollama berhenti atau model lokal belum tersedia | HTTP 503 untuk pertanyaan referensi; angka backend tetap bisa dijawab. |
 | Gemini gagal, key belum tersedia, atau kuota habis | Angka backend tetap tampil dengan `partial_answer`, pesan bahwa rekomendasi belum tersedia, dan Qwen RAG tetap dapat digunakan. |
 
-`GET /health` memeriksa `chat_configured` dan `insight_configured`. Panggil `/chat/answer` untuk membuktikan model dan retrieval bekerja. Status konfigurasi tidak membuktikan keberhasilan akses API.
+`GET /health` melaporkan konfigurasi aplikasi. `GET /ready` memeriksa pemasangan kedua model Ollama dan konfigurasi Gemini. Jalankan pemeriksaan integrasi untuk membuktikan inferensi, retrieval, dan akses API Gemini. Mode `APP_ENV=production` membutuhkan `CHAT_PROVIDER=hybrid`, `AI_SERVICE_API_KEY` dan konfigurasi Gemini. Lihat [panduan staging](../docs/deploy-staging.md).
 
 ## Klasifikasi intent Main Quest
 
@@ -141,6 +141,6 @@ Semua permintaan mendapat HTTP 200 dan mengutip sumber yang sesuai, yaitu `demo-
 .\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-38 tes menjalankan FastAPI, model intent, dan FAISS dengan respons model tiruan. Cakupan mencakup statistik booking dan kunjungan, perbandingan periode, ringkasan prediksi, penolakan pertanyaan keuangan dan di luar konteks, pemilihan sumber, validasi konteks, dan kegagalan provider. Pengujian lokal dengan Gemini asli dan Qwen asli tercatat pada [integrasi lokal](../docs/local-integration.md).
+39 tes menjalankan FastAPI, model intent, dan FAISS dengan respons model tiruan. Cakupan mencakup statistik booking dan kunjungan, perbandingan periode, ringkasan prediksi, penolakan pertanyaan keuangan dan di luar konteks, pemilihan sumber, validasi konteks, akses layanan, dan kegagalan provider. Pengujian lokal dengan Gemini asli dan Qwen asli tercatat pada [integrasi lokal](../docs/local-integration.md).
 
 Acuan implementasi: [Ollama Embed](https://docs.ollama.com/api/embed), [Ollama Chat](https://docs.ollama.com/api/chat), [Gemini Embeddings](https://aistudio.google.com/docs/embeddings), dan [FAISS cosine similarity](https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances).

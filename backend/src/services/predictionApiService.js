@@ -5,7 +5,7 @@ class PredictionApiService {
   async predictReturnProbability(payload) {
     const endpoint = process.env.PREDICTION_API_ENDPOINT;
 
-    if (!endpoint) {
+    if (!process.env.PREDICTION_SERVICE_URL || endpoint !== '/predict/return-30d') {
       throw new AppError(
         'Endpoint layanan prediksi belum dikonfigurasi',
         503,
