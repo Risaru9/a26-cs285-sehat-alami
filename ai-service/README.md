@@ -1,6 +1,6 @@
 # AI Service
 
-Layanan FastAPI untuk chatbot operasional Sehat Alami. Mode Ollama menerima pertanyaan bebas tentang pengingat booking, kunjungan ulang, statistik kunjungan, potensi pelanggan, informasi layanan, dan pengaduan pelayanan. Untuk pertanyaan yang dijawab dengan RAG, FAISS mencari referensi demo dan Qwen2.5 1.5B menyusun jawaban dengan sumber. Lihat [arsitektur dan batas integrasi](../docs/architecture.md#chatbot-rag).
+Layanan FastAPI untuk chatbot operasional Sehat Alami. Mode hybrid menjalankan model intent lokal, Gemini API untuk insight dan rekomendasi bisnis (Main Quest), dan Qwen2.5 1.5B bersama FAISS untuk pertanyaan referensi operasional (Side Quest). Statistik dan skor DS berasal dari backend. Lihat [arsitektur dan batas integrasi](../docs/architecture.md#chatbot-rag).
 
 ## Jalankan di Windows
 
@@ -13,9 +13,9 @@ py -3.11 -m venv .venv
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-### Mode Ollama
+### Mode hybrid (integrasi aplikasi)
 
-Pasang dan buka [Ollama untuk Windows](https://docs.ollama.com/windows) di mesin yang menjalankan FastAPI. Gunakan `CHAT_PROVIDER=ollama` di `.env` dan unduh kedua model.
+Pasang dan buka [Ollama untuk Windows](https://docs.ollama.com/windows) di mesin yang menjalankan FastAPI. Gunakan `CHAT_PROVIDER=hybrid` di `.env`, isi `GEMINI_API_KEY` dan atur `GEMINI_MODEL` (bawaan `gemini-3.8-flash`, sesuaikan dengan akun). Unduh kedua model lokal.
 
 ```powershell
 ollama pull qwen2.5:1.5b-instruct-q4_K_M
@@ -31,9 +31,9 @@ Uji satu permintaan pada satu waktu di laptop pengembangan. Mode ini memanggil O
 
 Untuk demo lokal, set `OLLAMA_NO_CLOUD=1` di lingkungan Ollama dan mulai ulang aplikasinya. Periksa kedua model muncul di `ollama list`. [Pengaturan lokal Ollama](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features)
 
-### Mode Gemini
+### Mode terpisah untuk pengujian
 
-Atur `CHAT_PROVIDER=gemini` dan isi `GEMINI_API_KEY` di `.env`. `GEMINI_MODEL` bisa diubah ke model yang tersedia pada akun. Jika `CHAT_PROVIDER` tidak ditentukan, layanan memakai Ollama.
+`CHAT_PROVIDER=ollama` menjalankan Qwen saja; `CHAT_PROVIDER=gemini` menjalankan jalur demo RAG Gemini lama. Aplikasi terintegrasi memakai `hybrid`. Simpan API key di backend AE dan jangan masukkan ke Git atau frontend.
 
 ### Jalankan API dan coba pertanyaan bebas
 
@@ -58,9 +58,10 @@ Permintaan chat pertama membangun indeks FAISS di memori dari [referensi demo](a
 | `booking_reminders` | Jawaban sesuai pengingat di dashboard dan mencantumkan sumber `demo-reminder`. |
 | `return_visit_metric` | Jawaban sesuai definisi kunjungan selesai dalam jendela 30 hari, dengan sumber `demo-return-metric`. |
 | `topic` dan `question` dikirim bersamaan | HTTP 422 sebelum aplikasi menghubungi model. |
-| Ollama berhenti, model lokal belum tersedia, atau konfigurasi Gemini tidak lengkap | HTTP 503. Pemilihan mode tetap mengikuti konfigurasi. |
+| Ollama berhenti atau model lokal belum tersedia | HTTP 503 untuk pertanyaan referensi; angka backend tetap bisa dijawab. |
+| Gemini gagal, key belum tersedia, atau kuota habis | Angka backend tetap tampil dengan `partial_answer`, pesan bahwa rekomendasi belum tersedia, dan Qwen RAG tetap dapat digunakan. |
 
-`GET /health` memeriksa apakah API hidup dan mode dipilih dengan konfigurasi lokal. Panggil `/chat/answer` untuk membuktikan model dan retrieval bekerja.
+`GET /health` memeriksa `chat_configured` dan `insight_configured`. Panggil `/chat/answer` untuk membuktikan model dan retrieval bekerja. Status konfigurasi tidak membuktikan keberhasilan akses API.
 
 ## Klasifikasi intent Main Quest
 
@@ -81,7 +82,9 @@ FastAPI menerima `question` dan `context`. Backend menyediakan ringkasan periode
 
 Jika ada hasil prediksi DS yang telah tersimpan, backend mengirim ringkasan agregat snapshot model dengan tanggal acuan dan versi. Kondisi prediksi belum tersedia menghasilkan `insufficient_context`. Tidak ada skor pasien dari data dummy yang diperkenalkan ke jalur backend. Penggunaan data database demo ditandai `is_simulated: true`.
 
-Pertanyaan angka dihitung dari data agregat. Qwen menyusun satu tindakan berdasarkan sumber RAG yang sesuai dengan prioritas operasional: booking tidak hadir, pencatatan kunjungan, atau tindak lanjut pelanggan. Jika saran gagal, angka tetap tampil dengan status `partial_answer`. Lihat contoh kontrak [API](../docs/api-contract.md#integrasi-express-dengan-fastapi).
+Pertanyaan angka dihitung dari data agregat. Pada mode hybrid, pertanyaan insight menggunakan Gemini untuk menghasilkan satu sampai tiga rekomendasi administratif berdasarkan angka dan status prediksi. AE memvalidasi metrik yang dipilih Gemini serta menampilkan bukti angka dari backend; isi pertanyaan mentah, nama, ID pasien, dan catatan klinis tidak dikirim ke Gemini. Qwen RAG tetap menjawab pertanyaan referensi, misalnya aturan pengingat booking. Jika Gemini gagal, angka tetap tampil dengan status `partial_answer`. Dashboard menggunakan `POST /api/dashboard/insights` dan jalur layanan yang sama dengan pertanyaan performa bisnis di chatbot. Lihat [kontrak API](../docs/api-contract.md#insight-bisnis-hybrid).
+
+Respons generatif yang berhasil memuat `generation_provider` (`gemini` atau `qwen`) dan `generation_model`; riwayat chat menyimpan metadata tersebut untuk menampilkan asal jawaban. Uji regresi hybrid memeriksa routing model, batas data cloud, validasi rekomendasi, dan kegagalan layanan dengan provider tiruan.
 
 Mode tanpa context memakai data dummy kunjungan untuk demonstrasi terpisah. Fitur omzet dikeluarkan dari cakupan chatbot.
 

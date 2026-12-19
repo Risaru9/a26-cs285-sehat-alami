@@ -2,7 +2,7 @@ import json
 import os
 import re
 from collections import Counter
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
 from threading import Lock
@@ -17,12 +17,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from google.genai import errors, types
+from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from .intents import OUT_OF_SCOPE, classify_intent, normalize_question, train_intent
-from .operational_context import OperationalContext, answer_backend_context
-from .providers import OLLAMA_CHAT_MODEL, ChatModels, GeminiModels, GroundedAnswer, OllamaModels
-from .question_policy import FINANCE_WORDS, PERIOD_HINT, check_question, policy_reply
+from .operational_context import METRIC_LABELS, OperationalContext, answer_backend_context
+from .providers import GEMINI_BUSINESS_MODEL, OLLAMA_CHAT_MODEL, ChatModels, GeminiBusinessAdvisor, GeminiModels, GroundedAnswer, OllamaModels
+from .question_policy import CODING, FINANCE_WORDS, PERIOD_HINT, SENSITIVE, check_question, policy_reply
 from .visit_stats import SOURCE as VISIT_SOURCE
 from .visit_stats import WIB, answer_visit_stats, booking_events, matched_month_windows, service_visit_counts, format_date, visit_comparison_lines
 
@@ -233,28 +234,91 @@ def add_operational_advice(service: RagService, report: dict, summary: dict) -> 
     }
 
 
+def add_gemini_advice(advisor: GeminiBusinessAdvisor | None, report: dict, summary: dict, context: OperationalContext) -> dict:
+    facts = {}
+    labels = {}
+    for group, prefix in (("indikator", "Tercatat"), ("perubahan", "Perubahan periode setara")):
+        for key, value in summary.get(group, {}).items():
+            if key in METRIC_LABELS and type(value) is int:
+                facts[key] = {"jenis": group, "nilai": value}
+                labels[key] = f"{prefix} {METRIC_LABELS[key]}: {value:+d}" if group == "perubahan" else f"{METRIC_LABELS[key].capitalize()}: {value}"
+    prediction = context.predictions
+    if prediction:
+        for key, value, label in (
+            ("prediction_priorities", prediction.potential, "Prioritas tindak lanjut DS"),
+            ("prediction_insufficient", prediction.insufficient, "Riwayat belum cukup"),
+            ("prediction_failed", prediction.failed, "Skor gagal dihitung"),
+            ("prediction_pending", prediction.evaluation_pending, "Menunggu evaluasi aktual"),
+        ):
+            if value is not None:
+                facts[key] = {"jenis": "prediksi", "nilai": value}
+                labels[key] = f"{label} (acuan {format_date(prediction.reference_date)}): {value}"
+    # The cloud receives only validated aggregate counts, never a raw chat message or patient records.
+    payload = {"fakta": facts, "prioritas": summary["prioritas"], "data_simulasi": context.is_simulated,
+               "prediksi_perlu_diperbarui": bool(prediction and prediction.needs_refresh),
+               "periode_prediksi_berakhir": bool(prediction and prediction.forecast_expired)}
+    if prediction and prediction.latest_data_date:
+        payload["data_tersedia_hingga"] = prediction.latest_data_date.isoformat()
+    report = {**report, "answer": report["answer"] + f"\n\nPrioritas operasional: {summary['prioritas']}."}
+    if prediction and prediction.latest_data_date:
+        report["answer"] += f"\nData tercatat hingga {format_date(prediction.latest_data_date)}."
+    if advisor and facts:
+        try:
+            recommendations = advisor.generate(json.dumps(payload, ensure_ascii=False)).recommendations
+            seen = set()
+            lines = []
+            for recommendation in recommendations:
+                action = recommendation.action.strip()
+                insight = recommendation.insight.strip()
+                combined = insight + " " + action
+                if (recommendation.metric not in labels or recommendation.metric in seen or min(len(action),len(insight)) < 8
+                    or re.search(r"\d|```", combined) or FINANCE_WORDS.search(combined.casefold())
+                    or CODING.search(combined.casefold()) or SENSITIVE.search(combined.casefold())):
+                    raise ValueError("Invalid business recommendation")
+                seen.add(recommendation.metric)
+                lines.append(f"• {labels[recommendation.metric]} — {insight}\n  Tindakan: {action}")
+            sources = list(report["sources"])
+            if prediction and any(key.startswith("prediction_") for key in seen) and not any(source["id"] == "prediction-summary" for source in sources):
+                sources.append({"id": "prediction-summary", "title": "Ringkasan hasil model kunjungan ulang DS", "version": prediction.model_version})
+            return {**report, "answer": report["answer"] + "\n\nRekomendasi Gemini:\n" + "\n".join(lines),
+                    "generation_provider": "gemini", "generation_model": advisor.model,
+                    "sources": [*sources, {"id": "gemini-business-advice", "title": "Gemini · rekomendasi berdasarkan ringkasan operasional", "version": advisor.model}]}
+        except (errors.APIError, httpx2.HTTPError, ValueError):
+            pass
+    return {**report, "status": "partial_answer", "answer": report["answer"] + "\n\nRekomendasi Gemini belum tersedia. Coba lagi setelah layanan Gemini dapat diakses."}
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
     provider = os.getenv("CHAT_PROVIDER", "ollama").strip().lower()
     app.state.rag = None
     app.state.intent_model = None
-    if provider == "ollama":
+    app.state.hybrid = provider == "hybrid"
+    app.state.advisor = None
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_model = os.getenv("GEMINI_MODEL", GEMINI_BUSINESS_MODEL).strip()
+    if provider in {"ollama", "hybrid"}:
         model = os.getenv("OLLAMA_CHAT_MODEL", OLLAMA_CHAT_MODEL).strip()
         if not model or model.lower().endswith((":cloud", "-cloud")):
             raise ValueError("OLLAMA_CHAT_MODEL must name an installed local model")
-        with httpx2.Client(
-            base_url="http://127.0.0.1:11434", timeout=httpx2.Timeout(100.0, connect=2.0),
-            trust_env=False,
-        ) as client:
+        with ExitStack() as stack:
+            client = stack.enter_context(httpx2.Client(
+                base_url="http://127.0.0.1:11434", timeout=httpx2.Timeout(100.0, connect=2.0), trust_env=False,
+            ))
             app.state.intent_model = train_intent()
             app.state.rag = RagService(OllamaModels(client, model))
+            if app.state.hybrid and api_key and gemini_model:
+                gemini_client = stack.enter_context(genai.Client(
+                    api_key=api_key, http_options=types.HttpOptions(timeout=25_000, retry_options=types.HttpRetryOptions(attempts=1)),
+                ))
+                app.state.advisor = GeminiBusinessAdvisor(gemini_client, gemini_model)
             yield
         return
     if provider != "gemini":
-        raise ValueError("CHAT_PROVIDER must be gemini or ollama")
+        raise ValueError("CHAT_PROVIDER must be hybrid, gemini or ollama")
 
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    model = gemini_model
     if not api_key or not model:
         yield
         return
@@ -293,7 +357,8 @@ async def invalid_request(_request: Request, _error: RequestValidationError):
 
 @app.get("/health")
 def health(request: Request):
-    return {"status": "ok", "chat_configured": request.app.state.rag is not None}
+    return {"status": "ok", "chat_configured": request.app.state.rag is not None,
+            "insight_configured": request.app.state.advisor is not None}
 
 
 @app.post("/chat/answer")
@@ -317,6 +382,8 @@ def chat(request: Request, payload: TopicRequest | QuestionRequest):
             if payload.context is not None:
                 report, advice_context = answer_backend_context(question, intent, payload.context)
                 if report is not None:
+                    if advice_context and request.app.state.hybrid:
+                        return add_gemini_advice(request.app.state.advisor, report, advice_context, payload.context)
                     return add_operational_advice(service, report, advice_context) if advice_context else report
             if intent in INTENT_REPLIES:
                 status, answer = INTENT_REPLIES[intent]
@@ -330,7 +397,10 @@ def chat(request: Request, payload: TopicRequest | QuestionRequest):
                 return {**answer_visit_stats(question), "intent": intent}
             if intent == "ringkasan_performa":
                 return answer_business_performance(service, question)
-            return {**service.answer(payload.question, INTENT_SOURCES[intent]), "intent": intent}
+            reply = service.answer(payload.question, INTENT_SOURCES[intent])
+            if request.app.state.hybrid and reply["status"] == "answered":
+                reply.update(generation_provider="qwen", generation_model=service.models.model)
+            return {**reply, "intent": intent}
     except (errors.APIError, httpx2.HTTPError, ValueError):
         pass
     return JSONResponse(

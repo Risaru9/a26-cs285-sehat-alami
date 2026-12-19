@@ -37,6 +37,7 @@ BOOKING_FIELDS = {
     "absent_bookings": "absent",
     "attendance_pending": "attendance_pending",
 }
+ADVICE_WORDS = re.compile(r"\b(?:saran|prioritas|diprioritaskan|diperbaiki|perbaiki|rekomendasi|strategi|insight|tingkatkan|meningkatkan|kembangkan|mengembangkan)\b")
 
 
 class ContextModel(BaseModel):
@@ -309,7 +310,7 @@ def comparison_report(context: OperationalContext, intent: str, question: str) -
         lines.append("Rincian pelanggan baru dan kembali per layanan belum tersedia; proporsi di atas untuk seluruh layanan.")
         status = "partial_answer"
     result = backend_reply(context, status, intent, "\n".join(lines), has_data=True)
-    wants_advice = intent == "ringkasan_performa" or re.search(r"\b(?:saran|prioritas|diperbaiki|rekomendasi)\b", question)
+    wants_advice = intent == "ringkasan_performa" or ADVICE_WORDS.search(question)
     return result, {"prioritas": priority, "perubahan": changes} if wants_advice else None
 
 
@@ -366,6 +367,10 @@ def answer_backend_context(
         result = backend_reply(context, "answered" if prediction.evaluated else "insufficient_context", intent, "\n".join(lines), has_data=True)
         result["sources"] = [{"id": "prediction-summary", "title": "Ringkasan hasil model kunjungan ulang DS",
                               "version": prediction.model_version}]
+        if prediction.evaluated and ADVICE_WORDS.search(question) and (
+            not re.search(r"\b(?:berapa|jumlah|total)\b", question) or re.search(r"\b(?:saran|rekomendasi|diperbaiki|diprioritaskan)\b", question)
+        ):
+            return result, {"prioritas": "Tindak lanjut pelanggan sesuai persetujuan dan status prediksi"}
         return result, None
 
     if re.search(r"\bbulan (?:ini|berjalan)\b", question) and re.search(
@@ -405,6 +410,12 @@ def answer_backend_context(
             text = f"Status pengingat keseluruhan: {r.pending} pending, {r.sent} terkirim, dan {r.failed} gagal."
         return backend_reply(context, "answered", intent, text, has_data=True), None
 
+    if ADVICE_WORDS.search(question) and re.search(r"\b(?:bisnis|operasional|performa|retensi|pelanggan kembali|kunjungan|booking)\b", question) and intent in ("statistik_kunjungan", "ringkasan_performa", "kunjungan_ulang"):
+        if not quantitative and not service_question:
+            intent = "ringkasan_performa"
+        if not re.search(r"\b(?:bulan|hari|minggu|tahun|tanggal|kemarin)\b", question):
+            question += " bulan ini"
+
     historical_return = intent == "kunjungan_ulang" and bool(quantitative and re.search(
         r"\b(?:pelanggan|pasien)\b", question
     ))
@@ -443,6 +454,8 @@ def answer_backend_context(
         if incomplete:
             lines.append("Rincian kelompok pelanggan atau tingkat booking selesai per layanan belum tersedia.")
         result = backend_reply(context, "partial_answer" if incomplete else "answered", intent, "\n".join(lines), has_data=True)
+        if ADVICE_WORDS.search(question) and ranked:
+            return result, {"prioritas": "Periksa pencatatan dan tindak lanjut layanan", "indikator": values}
         return result, None
 
     if re.search(r"\b(?:persen|persentase|proporsi|rasio|tingkat)\b", question):
@@ -513,7 +526,7 @@ def answer_backend_context(
         context, "partial_answer" if missing_labels else "answered",
         intent, "\n".join(lines), has_data=True,
     )
-    wants_advice = re.search(r"\b(?:saran|prioritas|diperbaiki|rekomendasi)\b", question) or (
+    wants_advice = ADVICE_WORDS.search(question) or (
         summary and re.search(r"\b(?:performa|kinerja|evaluasi)\b", question)
     )
     if not wants_advice:

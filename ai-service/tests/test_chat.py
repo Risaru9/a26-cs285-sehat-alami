@@ -93,7 +93,7 @@ class ChatTests(unittest.TestCase):
 
     def test_missing_key_leaves_health_available(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": ""}), TestClient(app) as http:
-            self.assertEqual(http.get("/health").json(), {"status": "ok", "chat_configured": False})
+            self.assertEqual(http.get("/health").json(), {"status": "ok", "chat_configured": False, "insight_configured": False})
             self.assertEqual(
                 http.post("/chat/answer", json={"topic": "booking_reminders"}).status_code, 503
             )

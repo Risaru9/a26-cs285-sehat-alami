@@ -8,7 +8,7 @@ Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, fron
 | --- | --- | --- |
 | React/Vite | http://127.0.0.1:5178 | UI terintegrasi |
 | Express | http://127.0.0.1:5103 | API aplikasi dan JWT |
-| FastAPI AE | http://127.0.0.1:8002 | Qwen 2.5 1.5B + RAG |
+| FastAPI AE | http://127.0.0.1:8002 | Gemini untuk insight, Qwen 2.5 1.5B + RAG |
 | FastAPI DS | http://127.0.0.1:8003 | API prediksi dari tim DS |
 | PostgreSQL | 127.0.0.1:15433 | Database lokal khusus integrasi |
 | Ollama | http://127.0.0.1:11434 | Model lokal |
@@ -17,7 +17,7 @@ Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, fron
 2. Salin `backend/.env.example` ke `backend/.env`, isi DATABASE_URL, JWT_SECRET, AI_SERVICE_URL, PREDICTION_SERVICE_URL, PREDICTION_API_ENDPOINT dan PREDICTION_API_KEY. Gunakan `LOCAL_INTEGRATION_DB=true` hanya pada PostgreSQL loopback tanpa TLS. Atur REGISTRATION_CODE untuk registrasi akun internal.
 3. Dari root, jalankan `python backend/scripts/prepareDsSeed.py <path-json-lokal> <rekam_medis_bersih.csv>`. Argumen CSV rekam medis memasangkan nama lengkap dengan nomor RM yang unik. Dari backend, set LOCAL_ACCOUNT_PASSWORD dan jalankan `node scripts/seedDataScience.mjs <path-json-lokal>`. Seed hanya berjalan bila tabel pasien kosong.
 4. Jalankan ulang model DS menggunakan perintah yang sudah ada pada README DS (tanpa `--real-data`), keluarkan artefak ke folder runtime terpisah. Jalankan DS dengan `PREDICTION_API_KEY` dan `MODEL_PATH` pada port 8003.
-5. Jalankan Ollama dengan Qwen 2.5 1.5B dan model embedding Qwen 3 0.6B, AE dengan `CHAT_PROVIDER=ollama` pada port 8002, backend dengan `npm start` (PORT=5103), dan frontend `npm run dev -- --host 127.0.0.1 --port 5178`.
+5. Jalankan Ollama dengan Qwen 2.5 1.5B dan model embedding Qwen 3 0.6B. Isi `ai-service/.env` (diabaikan Git) dengan `CHAT_PROVIDER=hybrid`, `GEMINI_API_KEY`, dan `GEMINI_MODEL`. Jalankan AE pada port 8002, backend dengan `npm start` (PORT=5103), dan frontend `npm run dev -- --host 127.0.0.1 --port 5178`.
 
 ## Data dan perilaku
 
@@ -34,3 +34,5 @@ Branch lokal: `feat/integrated-capstone-local`. Basis backend FS `875d960`, fron
 Backend: 31 lulus, satu pengujian database opt-in dilewati. UI: diuji melalui browser untuk registrasi, autentikasi, daftar/edit pelanggan, tambah/reschedule booking, reminder, rekam medis selesai, profil, dashboard, skor DS, chat statistik, dan hak akses Owner. AE: 35 uji unit lulus; uji Qwen asli untuk ringkasan performa dan prioritas menghasilkan jawaban bersumber (34,9 detik pada laptop).
 
 Verifikasi snapshot (19 Desember 2026): 65 skor dari model DS pada tanggal acuan 8 Desember sama persis dengan skor sebelumnya; dashboard dan chatbot menampilkan 7 prioritas, 58 skor lainnya, 234 riwayat belum cukup, serta 65 hasil aktual pending. Penghitungan ulang membuat ID hasil baru. Tanggal acuan 1 September menghasilkan 36 skor; saat evaluasi hingga 8 Desember, 3 pelanggan kembali dan 33 tidak kembali. Uji perubahan riwayat, tanggal data baru, tanggal masa depan, kegagalan sebagian, dan layanan DS tidak tersedia lulus. Chatbot membaca snapshot historis melalui tanggal ISO dan menolak pertanyaan coding; Qwen RAG asli menjawab pertanyaan pengingat booking dengan sumber.
+
+Verifikasi hybrid: 38 uji AE dan 31 uji backend lulus, build dan lint frontend berhasil. Jalur sukses Gemini diuji melalui browser, Express, FastAPI, dan SDK Gemini tiruan pada server QA terisolasi; label model dan sumber diteruskan ke dashboard serta riwayat chatbot. Pengujian browser dengan konfigurasi tanpa key mengonfirmasi bahwa statistik tetap tampil, rekomendasi berstatus `partial_answer`, dan Qwen RAG asli masih menjawab pengingat booking. Panggilan Gemini asli memerlukan key yang valid pada lingkungan lokal.

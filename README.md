@@ -2,7 +2,7 @@
 
 Capstone Asah 2026 · Tim A26-CS285
 
-Sehat Alami adalah aplikasi internal praktik akupunktur untuk membantu admin mencatat booking, mencari riwayat pasien, dan menerima pengingat jadwal. Dashboard menampilkan aktivitas kunjungan dan prediksi kunjungan ulang. Chatbot Gemini + RAG mendukung pertanyaan operasional dengan metrik dan referensi nonklinis.
+Sehat Alami adalah aplikasi internal praktik akupunktur untuk membantu admin mencatat booking, mencari riwayat pasien, dan menerima pengingat jadwal. Dashboard menampilkan aktivitas kunjungan, prediksi kunjungan ulang, serta insight bisnis melalui Gemini API. Chatbot menggunakan Gemini untuk rekomendasi berbasis agregat dan Qwen lokal + FAISS RAG untuk pertanyaan referensi operasional nonklinis.
 
 Backend Express/PostgreSQL kini memiliki implementasi route, tes, dokumentasi,
 dan Postman collection; lihat [panduan backend](backend/README.md). Frontend,
@@ -16,7 +16,7 @@ dinyatakan selesai. DDL yang diberikan untuk database ada di
 | [Frontend](frontend/README.md) | React + Vite | FS · Arsyanda dan Muhammad |
 | [Backend](backend/README.md) | Node.js + Express + PostgreSQL | FS · Arsyanda dan Muhammad |
 | [Data Science](data-science/README.md) | Python + pandas | DS · Alen dan Revalina |
-| [AI Service](ai-service/README.md) | FastAPI + scikit-learn + Gemini API + RAG | AE · Rizal dan Kenzie |
+| [AI Service](ai-service/README.md) | FastAPI + scikit-learn + Gemini API + Qwen/Ollama + FAISS RAG | AE · Rizal dan Kenzie |
 
 ## Mulai bekerja
 

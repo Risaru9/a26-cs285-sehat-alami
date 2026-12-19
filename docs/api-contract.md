@@ -82,3 +82,7 @@ Untuk route, field request/response, role, dashboard operasional, cara
 menjalankan backend, dan collection Postman, lihat
 [kontrak endpoint backend](./backend-api.md). Status serta prasyarat integrasi
 layanan Data Science dan AE/AI tercatat di [kontrak integrasi](./integrations.md).
+
+## Insight bisnis hybrid
+
+`POST /api/dashboard/insights` membutuhkan Bearer JWT dengan role Admin atau Owner. Backend membentuk pertanyaan performa bulan berjalan dan ringkasan agregat dari database, lalu menggunakan jalur `/chat/answer` yang juga dipakai chatbot. Request dashboard tidak memerlukan data dari frontend. Respons `data` berisi `status`, `intent`, `answer`, `sources`, `generated_at`, `is_simulated`, serta `generation_provider` dan `generation_model` ketika generasi berhasil. Status `partial_answer` mempertahankan ringkasan angka saat rekomendasi Gemini belum tersedia. RAG lokal tetap berjalan untuk pertanyaan referensi. Hasil DS berasal dari snapshot prediksi yang sama dengan dashboard.

@@ -129,6 +129,7 @@ class ChatSessionController {
           intent: result.intent || null,
           ai_status: result.status || null,
           context_generated_at: context.generated_at,
+          ...(result.generation_provider ? { generation_provider: result.generation_provider, generation_model: result.generation_model } : {}),
         },
       });
 

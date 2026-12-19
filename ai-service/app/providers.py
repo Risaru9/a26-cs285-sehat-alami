@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 OLLAMA_CHAT_MODEL = "qwen2.5:1.5b-instruct-q4_K_M"
 OLLAMA_EMBED_MODEL = "qwen3-embedding:0.6b"
+GEMINI_BUSINESS_MODEL = "gemini-3.8-flash"
 SYSTEM_INSTRUCTION = (
     "Tulis jawaban langsung dalam bahasa Indonesia hanya dari referensi simulasi. "
     "Jangan menyalin pertanyaan sebagai jawaban. Jika diminta daftar, sebutkan item yang ada di referensi. "
@@ -36,6 +37,47 @@ SYSTEM_INSTRUCTION = (
 class GroundedAnswer(BaseModel):
     answer: str = Field(max_length=1200)
     source_ids: list[str] = Field(max_length=2)
+
+
+class BusinessRecommendation(BaseModel):
+    metric: str = Field(min_length=1, max_length=64)
+    insight: str = Field(min_length=8, max_length=240)
+    action: str = Field(min_length=8, max_length=300)
+
+
+class BusinessAdvice(BaseModel):
+    recommendations: list[BusinessRecommendation] = Field(min_length=1, max_length=3)
+
+
+class GeminiBusinessAdvisor:
+    def __init__(self, client: genai.Client, model: str):
+        self.client = client
+        self.model = model
+
+    def generate(self, context: str) -> BusinessAdvice:
+        response = self.client.models.generate_content(
+            model=self.model,
+            contents=context,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "Kamu asisten operasional Sehat Alami. Berikan satu hingga tiga tindakan administratif "
+                    "konkret dalam bahasa Indonesia, pilih metric yang tepat dari JSON fakta. "
+                    "Gunakan hanya fakta agregat yang tersedia; nilai nol berarti belum tercatat, "
+                    "bukan bukti tidak ada pelanggan. Data simulasi dan skor prediksi tidak menjamin hasil aktual. "
+                    "Jangan menyebut angka, tanggal, nama pasien, data pribadi, diagnosis, terapi, keuangan, "
+                    "kode, atau mengarang penyebab. Jangan mengulang pertanyaan. Tindakan harus bisa dilakukan "
+                    "admin/owner, misalnya cek pencatatan kunjungan, konfirmasi jadwal, pengingat, atau tindak lanjut "
+                    "sesuai persetujuan pelanggan. Pilih satu metric untuk setiap tindakan. "
+                    "Isi insight dengan interpretasi singkat yang didukung metric tersebut, "
+                    "terutama keterbatasan data, perubahan, atau kebutuhan tindak lanjut. "
+                    "Isi action dengan langkah konkret saja. Bukti angka akan ditampilkan oleh aplikasi."
+                ),
+                response_mime_type="application/json",
+                response_schema=BusinessAdvice,
+                temperature=0.2,
+            ),
+        )
+        return BusinessAdvice.model_validate_json(response.text or "")
 
 
 class ChatModels(Protocol):

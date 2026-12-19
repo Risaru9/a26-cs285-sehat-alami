@@ -8,7 +8,7 @@ import { apiRequest, getAuth, logout, pendingKey } from '../chatApi';
 const popularQuestions = [
   'Berapa jumlah booking hari ini?',
   'Berapa kunjungan selesai bulan ini?',
-  'Bagaimana performa booking dan kunjungan bulan ini?',
+  'Bagaimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?',
   'Berapa pelanggan berpotensi kembali dalam 30 hari?',
 ];
 
@@ -158,6 +158,7 @@ function ChatConversation({ auth, onLogout }) {
                   <div className="chatbot-answer-author"><Sparkles size={15} /> Asisten Sehat Alami</div>
                   <p className="chatbot-answer-text">{message.message_content}</p>
                   <div className="chatbot-answer-source">
+                    {message.metadata?.generation_provider&&<span>Model: {message.metadata.generation_provider==='gemini'?'Gemini':'Qwen'} · {message.metadata.generation_model}</span>}
                     {message.metadata?.intent && <span>Intent: {message.metadata.intent}</span>}
                     {message.metadata?.ai_status === 'partial_answer' && <span>Data tersedia sebagian</span>}
                     {message.metadata?.is_simulated && <span>Sumber data simulasi DS</span>}
@@ -181,7 +182,7 @@ function ChatConversation({ auth, onLogout }) {
               )}
             </article>
           ))}
-          {busy && <p className="chatbot-empty chatbot-loading" role="status"><span className="chatbot-loading-dot" /> Memproses pertanyaan… Qwen sedang memproses konteks operasional.</p>}
+          {busy && <p className="chatbot-empty chatbot-loading" role="status"><span className="chatbot-loading-dot" /> Memproses pertanyaan dan konteks operasional…</p>}
           {error && <p className="chatbot-error" role="alert">{error}{!ready && ' Muat ulang halaman untuk mencoba lagi.'}</p>}
         </div>
 
@@ -207,7 +208,7 @@ function ChatbotPage() {
       <header className="page-header">
         <div>
           <h1>Chatbot AI</h1>
-          <p>Booking, kunjungan, dan potensi pelanggan · Qwen RAG</p>
+          <p>Booking, kunjungan, dan potensi pelanggan · Gemini &amp; Qwen RAG</p>
         </div>
         <div className="page-header-actions">
           {auth?.user.role==='admin'&&<a className="header-icon" href="/pengingat-booking" aria-label="Notifikasi"><Bell size={19} /></a>}

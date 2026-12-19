@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { getAuth, pendingKey } from '../chatApi';
 import { useAccountPreferences } from '../accountPreferences';
-import { useResource,todayWib,formatDate } from '../workspaceApi';
+import { useAction,useResource,request,todayWib,formatDate } from '../workspaceApi';
 import '../styles/DashboardPage.css';
 import '../styles/LiveWorkspace.css';
 
@@ -191,8 +191,28 @@ function BookingReminderCard({bookingReminders}) {
 
 const suggestedQuestions = [
   'Berapa booking hari ini?',
-  'Berapa kunjungan selesai bulan ini?',
+  'Bagaimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?',
 ];
+
+function BusinessInsightCard() {
+  const [insight,setInsight]=useState(null);
+  const action=useAction();
+  const generate=()=>action.run(()=>request('/dashboard/insights',{method:'POST'}),setInsight);
+  return <section className="overview-card" aria-labelledby="insight-title">
+    <div className="overview-card-heading">
+      <div><h2 id="insight-title">Insight bisnis</h2><p>Gemini · ringkasan bulan ini</p></div>
+      <button type="button" className="overview-primary" disabled={action.busy} onClick={generate}><Sparkles size={16}/>{action.busy?'Menganalisis…':insight?'Perbarui':'Buat insight'}</button>
+    </div>
+    {!insight&&!action.busy&&<p className="overview-note">Analisis booking, kunjungan, dan prioritas pelanggan berdasarkan ringkasan data terbaru.</p>}
+    {action.busy&&<p role="status" className="overview-note">Mengambil ringkasan dan menyusun rekomendasi…</p>}
+    {action.error&&<p role="alert" className="live-error">{action.error}</p>}
+    {insight&&<>
+      <p className="business-insight-answer">{insight.answer}</p>
+      <p className="overview-note">{insight.generation_provider==='gemini'?insight.generation_model:'Status: '+(insight.status==='partial_answer'?'Rekomendasi belum tersedia':'Ringkasan operasional')} · {new Date(insight.generated_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</p>
+      <p className="overview-note">Sumber: {(insight.sources||[]).map(source=>source.title).join(', ')||'Belum tersedia'}</p>
+    </>}
+  </section>;
+}
 
 function DashboardChatbotCard() {
   const [question, setQuestion] = useState('');
@@ -205,7 +225,7 @@ function DashboardChatbotCard() {
     <section className="overview-card overview-ai" aria-labelledby="ai-title">
       <div className="overview-ai-heading">
         <span className="overview-ai-icon"><Sparkles size={23} strokeWidth={1.8} /></span>
-        <div><h2 id="ai-title">Chatbot AI</h2><p>Qwen · RAG lokal</p></div>
+        <div><h2 id="ai-title">Chatbot AI</h2><p>Gemini · Qwen RAG</p></div>
         <a href="/chatbot-ai" aria-label="Buka halaman Chatbot AI" className="overview-ai-link"><ArrowUpRight size={20} /></a>
       </div>
       <p className="overview-ai-intro">Tanyakan booking, kunjungan, dan potensi pelanggan untuk membantu keputusan operasional.</p>
@@ -255,6 +275,7 @@ function DashboardPage() {
           <PotentialCard predictions={predictions.data} />
         </div>
         <div className="overview-side-column">
+          <BusinessInsightCard />
           <DashboardChatbotCard />
           {admin&&<BookingReminderCard bookingReminders={bookingReminders}/>}
         </div>

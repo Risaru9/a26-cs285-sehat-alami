@@ -10,6 +10,7 @@ import { dateOnlySchema, isPositiveBigIntId } from '../validators/commonValidato
 import AppError from '../utils/AppError.js';
 import { readPredictionSnapshot, runPredictionSnapshot, evaluatePredictionSnapshot } from '../services/predictionService.js';
 import { summaryFor } from '../services/operationalSummary.js';
+import chatService from '../services/chatService.js';
 
 const router = express.Router();
 const admin = authorization('admin');
@@ -162,6 +163,10 @@ router.get('/dashboard/analysis', async(req,res)=>{
 router.get('/dashboard/coverage', async(_req,res)=>{
   const {rows}=await pool.query("SELECT MIN(service_date)::text AS first_date,MAX(service_date)::text AS last_date,COUNT(*)::int AS completed_visits,COUNT(DISTINCT patient_id)::int AS unique_patients FROM medical_records WHERE record_status='completed'");
   ok(res,rows[0]);
+});
+router.post('/dashboard/insights', async(_req,res)=>{
+  const {result,context}=await chatService.generateAnswer({question:'Bagaimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?'});
+  ok(res,{...result,generated_at:context.generated_at});
 });
 
 // The dashboard and chatbot consume the same stored prediction snapshot.

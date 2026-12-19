@@ -58,6 +58,8 @@
 }
 .overview-primary { padding: 0 15px; background: var(--brown, #805d43); color: #fff; }
 .overview-primary:hover { background: #654630; }
+.overview-primary:disabled { opacity: .55; cursor: wait; }
+.business-insight-answer { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; color: #493426; }
 .overview-icon-button { width: 43px; background: var(--paper, #fff); color: var(--brown, #805d43); border: 1px solid var(--line, #e7ddcf); }
 .overview-icon-button:hover { background: #f3e8d7; }
 

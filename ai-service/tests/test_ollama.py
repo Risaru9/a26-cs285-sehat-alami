@@ -106,7 +106,7 @@ class OllamaTests(unittest.TestCase):
 
     def test_local_flow_uses_default_model_and_reuses_index(self):
         with TestClient(app) as http:
-            self.assertEqual(http.get("/health").json(), {"status": "ok", "chat_configured": True})
+            self.assertEqual(http.get("/health").json(), {"status": "ok", "chat_configured": True, "insight_configured": False})
             for topic, source in [
                 ("booking_reminders", "demo-reminder"),
                 ("return_visit_metric", "demo-return-metric"),
@@ -198,6 +198,57 @@ class OllamaTests(unittest.TestCase):
         sent = json.loads(self.requests[-1][1]["messages"][1]["content"])
         self.assertEqual(sent["ringkasan_performa"], {"prioritas": "Booking tidak hadir: cek konfirmasi dan pengingat booking"})
         self.assertNotIn("completed_this_month", json.dumps(sent))
+
+    def test_hybrid_uses_gemini_for_aggregate_advice_and_qwen_for_retrieval(self):
+        generate = self.gemini.return_value.__enter__.return_value.models.generate_content
+        generate.return_value.text = json.dumps({"recommendations": [{"metric": "absent_bookings", "insight": "Ketidakhadiran tercatat dan perlu ditinjau.", "action": self.performance_advice}]})
+        question = "Bagaimana performa bisnis hari ini dan apa yang perlu diprioritaskan? catatan-internal-123"
+        with patch.dict(os.environ, {"CHAT_PROVIDER": "hybrid", "GEMINI_MODEL": "test-gemini"}), TestClient(app) as http:
+            self.assertTrue(http.get("/health").json()["insight_configured"])
+            result = http.post("/chat/answer", json={"question": question, "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(result["generation_provider"], "gemini")
+            self.assertIn("booking tidak hadir: 2", result["answer"])
+            self.assertIn(self.performance_advice, result["answer"])
+            self.assertFalse(self.requests)
+            contents = generate.call_args.kwargs["contents"]
+            self.assertNotIn("catatan-internal-123", contents)
+            self.assertEqual(json.loads(contents)["fakta"]["absent_bookings"]["nilai"], 2)
+            self.assertEqual(generate.call_count, 1)
+            reply = http.post("/chat/answer", json={"question": "Pengingat booking muncul berapa menit sebelum jadwal?", "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(reply["generation_provider"], "qwen")
+            self.assertEqual(generate.call_count, 1)
+            self.assertTrue(self.requests)
+            blocked = http.post("/chat/answer", json={"question": "Buatkan kode Python untuk bisnis", "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(blocked["status"], "out_of_scope")
+            self.assertEqual(generate.call_count, 1)
+
+    def test_hybrid_rejects_unverified_gemini_advice_and_keeps_counts(self):
+        generate = self.gemini.return_value.__enter__.return_value.models.generate_content
+        question = "Bagaimana performa bisnis hari ini dan apa yang perlu diprioritaskan?"
+        with patch.dict(os.environ, {"CHAT_PROVIDER": "hybrid"}), TestClient(app) as http:
+            for action in ("Hubungi 100 pelanggan.", "Cek pencatatan dan konfirmasi jadwal."):
+                metric = "absent_bookings" if "100" in action else "invented_metric"
+                generate.return_value.text = json.dumps({"recommendations": [{"metric": metric, "insight": "Ketidakhadiran tercatat dan perlu ditinjau.", "action": action}]})
+                result = http.post("/chat/answer", json={"question": question, "context": BACKEND_CONTEXT}).json()
+                self.assertEqual(result["status"], "partial_answer")
+                self.assertIn("total booking: 23", result["answer"])
+                self.assertIn("Rekomendasi Gemini belum tersedia", result["answer"])
+                self.assertNotIn(action, result["answer"])
+            generate.side_effect = httpx2.ReadTimeout("fake provider error")
+            result = http.post("/chat/answer", json={"question": question, "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(result["status"], "partial_answer")
+            self.assertNotIn("fake provider error", result["answer"])
+
+    def test_hybrid_missing_key_preserves_statistics_and_rag(self):
+        with patch.dict(os.environ, {"CHAT_PROVIDER": "hybrid", "GEMINI_API_KEY": ""}), TestClient(app) as http:
+            self.assertFalse(http.get("/health").json()["insight_configured"])
+            result = http.post("/chat/answer", json={"question": "Bagaimana performa bisnis hari ini dan apa yang perlu diprioritaskan?", "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(result["status"], "partial_answer")
+            self.assertIn("total booking: 23", result["answer"])
+            self.assertIn("Rekomendasi Gemini belum tersedia", result["answer"])
+            reply = http.post("/chat/answer", json={"question": "Pengingat booking muncul berapa menit sebelum jadwal?", "context": BACKEND_CONTEXT}).json()
+            self.assertEqual(reply["generation_provider"], "qwen")
+        self.gemini.assert_not_called()
 
     def test_dashboard_context_answers_plain_summary_without_demo_advice(self):
         context = {
