@@ -121,7 +121,7 @@ function ChatConversation({ auth, onLogout }) {
   return (
     <>
       <div className="chatbot-connection">
-        <span>Qwen RAG · {preferences.fullName || auth.user.name} · {auth.user.role}</span>
+        <span>Gemini &amp; Qwen RAG · {preferences.fullName || auth.user.name} · {auth.user.role}</span>
         <button type="button" disabled={busy} onClick={() => onLogout()}>Keluar dari chat</button>
       </div>
       <section className="chatbot-page" aria-label="Chatbot AI">
