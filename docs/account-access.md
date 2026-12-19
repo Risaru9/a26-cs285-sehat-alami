@@ -8,6 +8,8 @@
 4. Calon Admin membuka halaman `/register`, memasukkan username, email dan kode yang diberikan, mengisi nama serta password pribadi, lalu mengaktifkan akun. Server menetapkan role Admin. Owner dapat membatalkan undangan yang belum dipakai atau menerbitkan undangan baru yang membatalkan kode sebelumnya.
 5. Pengguna masuk dengan username dan password. Role diperiksa oleh backend dan menentukan fitur yang bisa diakses. Owner dapat menonaktifkan atau mengaktifkan kembali Admin melalui Pengaturan. Penonaktifan membatalkan seluruh sesi aktif Admin.
 
+Untuk menyiapkan akun Owner sebelum password dipilih, isi `OWNER_NAME` dan `OWNER_USERNAME`, lalu jalankan `npm run create:owner -- --prepare` dari `backend`. Akun tetap nonaktif. Setelah pemilik mengisi `OWNER_PASSWORD` pada lingkungan privat backend, jalankan `npm run create:owner` untuk mengaktifkannya. Perintah ini mempertahankan akun yang sudah aktif. Hapus nilai `OWNER_PASSWORD` dari `.env` setelah berhasil.
+
 ## Sesi dan pemulihan
 
 - Login browser mengirim cookie `HttpOnly`, `SameSite=Strict`, `Secure` pada deployment HTTPS. Frontend menyimpan informasi pengguna saja. Sesi berlaku satu jam, diverifikasi terhadap database pada setiap request, dan dapat dicabut di server. API client masih dapat menggunakan Bearer dari login mode `api` dengan sesi yang sama.
