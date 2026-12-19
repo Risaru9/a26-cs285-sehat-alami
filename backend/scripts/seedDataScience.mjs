@@ -16,7 +16,7 @@ try{
   for(const row of rows.sort((a,b)=>a.tgl.localeCompare(b.tgl))){
     if(!patients.has(row.nomor_rm)){
       const result=await client.query(`INSERT INTO patients(patient_code,name,gender,address,occupation,source_age,created_at)
-      VALUES($1,$2,$3,$4,$5,$6,$7::date::timestamp AT TIME ZONE 'Asia/Jakarta') RETURNING id`,[row.nomor_rm,'Pelanggan '+row.nomor_rm,txt(row.jenis_kelamin),txt(row.alamat),txt(row.pekerjaan),number(row.umur),row.tgl]);
+      VALUES($1,$2,$3,$4,$5,$6,$7::date::timestamp AT TIME ZONE 'Asia/Jakarta') RETURNING id`,[row.nomor_rm,txt(row.nama_lengkap)||'Pelanggan '+row.nomor_rm,txt(row.jenis_kelamin),txt(row.alamat),txt(row.pekerjaan),number(row.umur),row.tgl]);
       patients.set(row.nomor_rm,result.rows[0].id);
     }
     const service=txt(row.nama_layanan);
