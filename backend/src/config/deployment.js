@@ -4,45 +4,31 @@ import { fileURLToPath } from 'node:url';
 import pool from './database.js';
 import { production } from './authSecurity.js';
 import AppError from '../utils/AppError.js';
+import { getServiceFlags, validateServiceConfig } from './serviceFlags.js';
 
 export const frontendDist = fileURLToPath(new URL('../../../frontend/dist/', import.meta.url));
-const aiServicesEnabled = () => process.env.AI_SERVICES_ENABLED !== 'false';
-
-export function requireAiServices(_req, _res, next) {
-  if (!aiServicesEnabled()) {
+export function requireAeService(_req, _res, next) {
+  if (!getServiceFlags().ae) {
     throw new AppError('Layanan AI belum diaktifkan pada lingkungan ini.', 503, 'AI_SERVICES_DISABLED');
   }
   next();
 }
 
+export function requireDsService(_req, _res, next) {
+  if (!getServiceFlags().ds) {
+    throw new AppError('Layanan prediksi belum diaktifkan pada lingkungan ini.', 503, 'AI_SERVICES_DISABLED');
+  }
+  next();
+}
+
 export function validateDeploymentConfig() {
+  // Validate flag syntax in all modes; require remote secrets/config only in production.
+  getServiceFlags();
   if (!production()) return;
   if (!existsSync(resolve(frontendDist, 'index.html'))) {
     throw new Error('Build frontend belum tersedia. Jalankan npm run build di frontend.');
   }
-  if (!aiServicesEnabled()) return;
-
-  for (const key of ['AI_SERVICE_URL', 'PREDICTION_SERVICE_URL']) {
-    let url;
-    try { url = new URL(process.env[key]); }
-    catch { throw new Error(`${key} wajib berupa URL layanan internal.`); }
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-      throw new Error(`${key} wajib berupa origin HTTP(S) layanan internal tanpa kredensial.`);
-    }
-  }
-
-  const keys = ['AI_SERVICE_API_KEY', 'PREDICTION_API_KEY'];
-  for (const key of keys) {
-    if (!/^[\x21-\x7e]{32,}$/.test(process.env[key] || '') || process.env[key] === process.env.JWT_SECRET) {
-      throw new Error(`${key} wajib berisi kunci unik, minimal 32 karakter ASCII tanpa spasi.`);
-    }
-  }
-  if (process.env.AI_SERVICE_API_KEY === process.env.PREDICTION_API_KEY) {
-    throw new Error('Layanan AE dan DS memerlukan kunci yang berbeda.');
-  }
-  if (process.env.PREDICTION_API_ENDPOINT !== '/predict/return-30d') {
-    throw new Error('PREDICTION_API_ENDPOINT harus /predict/return-30d.');
-  }
+  validateServiceConfig();
 }
 
 export async function checkDatabaseSchema() {

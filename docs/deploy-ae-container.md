@@ -20,13 +20,13 @@ Set di environment backend, bukan frontend:
 - `AI_SERVICE_URL=https://<host-ae>` (origin saja)
 - `AI_SERVICE_API_KEY` = secret yang sama dengan AE
 - `AI_TIMEOUT=150000`
-- `AI_SERVICES_ENABLED=true` **hanya ketika AE dan DS sudah tersedia**, karena sakelar ini mencakup keduanya.
-- `PREDICTION_SERVICE_URL`, `PREDICTION_API_KEY`, `PREDICTION_API_ENDPOINT=/predict/return-30d` tetap perlu dikonfigurasi dan diverifikasi.
+- Untuk staging AE dahulu: `AI_SERVICES_ENABLED=true`, `AE_SERVICE_ENABLED=true`, `DS_SERVICE_ENABLED=false`. Chatbot dan insight aktif; percobaan menjalankan prediksi ditolak dengan HTTP 503, hasil historis tetap dapat dibaca.
+- Setelah artefak DS tersedia dan teruji, set `DS_SERVICE_ENABLED=true`, `PREDICTION_SERVICE_URL`, `PREDICTION_API_KEY` dan `PREDICTION_API_ENDPOINT=/predict/return-30d`.
 
 Jalur chatbot backend: `POST /chat/answer` dengan JSON dan header `X-API-Key`. Check readiness: `GET /ready` (autentikasi). OpenAPI: `/docs`.
 
 ## Verifikasi
 
-Jalankan `python ai-service/deploy/smoke.py` dengan environment `AI_BASE_URL` dan `AI_SERVICE_API_KEY`. Skrip hanya mengirim data sintetis, menguji respons sehat, 401, readiness, 422, penolakan out-of-scope, Qwen RAG bersumber dan generasi Gemini. Lanjutkan `npm run check:deployment` pada backend setelah DS aktif.
+Jalankan `python ai-service/deploy/smoke.py` dengan environment `AI_BASE_URL` dan `AI_SERVICE_API_KEY`. Skrip hanya mengirim data sintetis, menguji respons sehat, 401, readiness, 422, penolakan out-of-scope, Qwen RAG bersumber dan generasi Gemini. Lanjutkan `npm run check:deployment` pada backend; cek DS akan dilewati secara eksplisit bila DS dinonaktifkan.
 
 Status saat ini: packaging disiapkan; build Docker, inferensi cloud, kuota Gemini, kesiapan DS, kapasitas host, latensi, dan integrasi live masih harus diuji di lingkungan tujuan. Jangan memakai konfigurasi demo untuk data pasien asli.

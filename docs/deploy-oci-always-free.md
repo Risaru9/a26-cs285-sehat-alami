@@ -96,6 +96,6 @@ Jangan source file env dari pihak lain; gunakan hanya file konfigurasi yang kamu
 
 ## 7. Integrasi backend
 
-`AI_SERVICE_URL=https://<hostname>` dan `AI_SERVICE_API_KEY` harus disetel **hanya di backend Express**. `AI_TIMEOUT=150000`. Website React tetap memanggil backend Express, bukan API AE langsung. Pada branch staging, `AI_SERVICES_ENABLED` mengendalikan AE dan DS sekaligus. Jangan aktifkan sampai DS juga siap atau FS memisahkan sakelar layanan dan menguji ulang. File `return_30d.joblib` milik DS diperlukan untuk prediksi, tidak untuk chatbot AE.
+`AI_SERVICE_URL=https://<hostname>` dan `AI_SERVICE_API_KEY` harus disetel **hanya di backend Express**. `AI_TIMEOUT=150000`. Website React tetap memanggil backend Express, bukan API AE langsung. Untuk AE saja pada branch ini, set `AI_SERVICES_ENABLED=true`, `AE_SERVICE_ENABLED=true`, `DS_SERVICE_ENABLED=false`. Backend akan menolak percobaan menjalankan prediksi dengan HTTP 503 tanpa mematikan chatbot atau insight Gemini. Setelah DS siap, set `DS_SERVICE_ENABLED=true` dan konfigurasi URL, key berbeda, serta endpoint DS. File `return_30d.joblib` milik DS diperlukan untuk prediksi, tidak untuk chatbot AE.
 
 Status: template Compose, reverse proxy, dan panduan; deployment nyata bergantung pada akses akun OCI, capacity Always Free, domain, Gemini secret, serta hasil build dan smoke test. Jangan klaim URL berhasil sebelum diuji.

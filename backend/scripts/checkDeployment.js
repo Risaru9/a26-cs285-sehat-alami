@@ -4,6 +4,7 @@ import aiClient from '../src/config/aiClient.js';
 import predictionClient from '../src/config/predictionClient.js';
 import { validateAuthConfig } from '../src/config/authSecurity.js';
 import { checkDatabaseSchema, validateDeploymentConfig } from '../src/config/deployment.js';
+import { validateServiceConfig } from '../src/config/serviceFlags.js';
 
 const date = '2026-12-08';
 
@@ -21,16 +22,16 @@ async function check(label, run) {
 try {
   validateAuthConfig();
   validateDeploymentConfig();
-  if (!process.env.AI_SERVICE_API_KEY || !process.env.PREDICTION_API_KEY || !process.env.AI_SERVICE_URL || !process.env.PREDICTION_SERVICE_URL) {
-    throw new Error('Atur URL dan kunci AE/DS pada lingkungan backend.');
-  }
+  const enabled = validateServiceConfig();
+  if (!enabled.ae) console.log('AE: SKIP (disabled)');
+  if (!enabled.ds) console.log('DS: SKIP (disabled)');
 
   await Promise.all([
     check('PostgreSQL dan migrasi', checkDatabaseSchema),
-    check('AE dan model lokal terpasang', async () => {
+    ...(enabled.ae ? [check('AE dan model lokal terpasang', async () => {
       await aiClient.get('/ready', { timeout: 6000 });
-    }),
-    check('Inferensi DS dengan data sintetis', async () => {
+    })] : []),
+    ...(enabled.ds ? [check('Inferensi DS dengan data sintetis', async () => {
       const { data: readiness } = await predictionClient.get('/health', { timeout: 8000 });
       if (!readiness.model_loaded || !readiness.model_version) throw new Error('Model DS belum dimuat.');
       const { data: score } = await predictionClient.post('/predict/return-30d', {
@@ -40,8 +41,8 @@ try {
       if (score.model_version !== readiness.model_version || score.data_status !== 'sufficient'
           || !Number.isFinite(score.score) || score.score < 0 || score.score > 1) throw new Error('Kontrak prediksi tidak cocok.');
       return score.model_version;
-    }),
-    check('Qwen RAG dengan sumber', async () => {
+    })] : []),
+    ...(enabled.ae ? [check('Qwen RAG dengan sumber', async () => {
       const { data } = await aiClient.post('/chat/answer', { question: 'Berapa menit sebelum jadwal booking pengingat disiapkan?' });
       if (data.status !== 'answered' || data.generation_provider !== 'qwen' || !data.sources?.some(source => source.id === 'demo-reminder')) {
         throw new Error('Respons RAG belum terverifikasi.');
@@ -59,7 +60,7 @@ try {
       });
       if (data.status !== 'answered' || data.generation_provider !== 'gemini') throw new Error('Gemini tidak menghasilkan rekomendasi yang valid.');
       return data.generation_model;
-    }),
+    })] : []),
   ]);
 } catch (error) {
   console.error(`Konfigurasi deployment: ${error.message}`);

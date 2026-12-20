@@ -6,7 +6,7 @@ import validateData from '../middlewares/validateData.js';
 import Joi from 'joi';
 import { sendMessageSchema } from '../validators/chatValidator.js';
 import {authRateLimit} from '../config/authSecurity.js';
-import { requireAiServices } from '../config/deployment.js';
+import { requireAeService } from '../config/deployment.js';
 
 const router = express.Router();
 const createSessionSchema = Joi.object({
@@ -24,7 +24,7 @@ router.post(
 );
 router.post(
   '/messages',
-  requireAiServices,
+  requireAeService,
   validateData(sendMessageSchema),
   authRateLimit('ai'),
   chatSessionController.sendMessage.bind(chatSessionController)
