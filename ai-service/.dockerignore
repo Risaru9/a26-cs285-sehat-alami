@@ -1,0 +1,16 @@
+# Allowlist only runtime AE source and the Docker build/entrypoint.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app/
+!app/**
+!deploy/
+!deploy/start.sh
+# Never include local secrets, cache, or model artifacts even if placed under app.
+**/.env
+**/.env.*
+**/__pycache__/
+**/*.pyc
+**/*.joblib
+**/*.pkl
