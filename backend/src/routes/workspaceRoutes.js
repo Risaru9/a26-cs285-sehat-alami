@@ -11,6 +11,7 @@ import { readPredictionSnapshot, runPredictionSnapshot, evaluatePredictionSnapsh
 import { summaryFor } from '../services/operationalSummary.js';
 import chatService from '../services/chatService.js';
 import {authRateLimit} from '../config/authSecurity.js';
+import { requireAiServices } from '../config/deployment.js';
 
 const router = express.Router();
 const admin = authorization('admin');
@@ -141,7 +142,7 @@ router.get('/dashboard/coverage', async(_req,res)=>{
   const {rows}=await pool.query("SELECT MIN(service_date)::text AS first_date,MAX(service_date)::text AS last_date,COUNT(*)::int AS completed_visits,COUNT(DISTINCT patient_id)::int AS unique_patients FROM medical_records WHERE record_status='completed'");
   ok(res,rows[0]);
 });
-router.post('/dashboard/insights',authRateLimit('ai'),async(_req,res)=>{
+router.post('/dashboard/insights',requireAiServices,authRateLimit('ai'),async(_req,res)=>{
   const {result,context}=await chatService.generateAnswer({question:'Bagaimana performa bisnis bulan ini dan apa yang perlu diprioritaskan?'});
   ok(res,{...result,generated_at:context.generated_at});
 });
@@ -154,7 +155,7 @@ function predictionForRole(result, role) {
 router.get('/predictions', async(req,res)=>{
   ok(res,predictionForRole(await readPredictionSnapshot(req.query.reference_date),req.user.role));
 });
-router.post('/predictions/run', validateData(Joi.object({reference_date:dateOnlySchema.required()})), async(req,res)=>{
+router.post('/predictions/run', requireAiServices, validateData(Joi.object({reference_date:dateOnlySchema.required()})), async(req,res)=>{
   ok(res,predictionForRole(await runPredictionSnapshot(req.body.reference_date),req.user.role));
 });
 router.post('/predictions/evaluate', validateData(Joi.object({

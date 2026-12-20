@@ -3,14 +3,24 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pool from './database.js';
 import { production } from './authSecurity.js';
+import AppError from '../utils/AppError.js';
 
 export const frontendDist = fileURLToPath(new URL('../../../frontend/dist/', import.meta.url));
+const aiServicesEnabled = () => process.env.AI_SERVICES_ENABLED !== 'false';
+
+export function requireAiServices(_req, _res, next) {
+  if (!aiServicesEnabled()) {
+    throw new AppError('Layanan AI belum diaktifkan pada lingkungan ini.', 503, 'AI_SERVICES_DISABLED');
+  }
+  next();
+}
 
 export function validateDeploymentConfig() {
   if (!production()) return;
   if (!existsSync(resolve(frontendDist, 'index.html'))) {
     throw new Error('Build frontend belum tersedia. Jalankan npm run build di frontend.');
   }
+  if (!aiServicesEnabled()) return;
 
   for (const key of ['AI_SERVICE_URL', 'PREDICTION_SERVICE_URL']) {
     let url;

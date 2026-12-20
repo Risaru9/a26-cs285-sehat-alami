@@ -118,6 +118,24 @@ test('dashboard rejects unauthenticated and unauthorized callers', async () => {
   assert.equal((await get(path, tokenFor('staff'))).statusCode, 403);
 });
 
+test('web-only staging rejects generation requests before querying data or calling AI', async (t) => {
+  const previous = process.env.AI_SERVICES_ENABLED;
+  const previousQuery = pool.query;
+  t.after(() => {
+    if (previous === undefined) delete process.env.AI_SERVICES_ENABLED;
+    else process.env.AI_SERVICES_ENABLED = previous;
+    pool.query = previousQuery;
+  });
+  process.env.AI_SERVICES_ENABLED = 'false';
+  pool.query = () => assert.fail('AI-disabled routes should not query the database');
+  const token = tokenFor('owner');
+  for (const path of ['/api/dashboard/insights', '/api/chat/sessions/messages', '/api/predictions/run']) {
+    const response = await post(path, token, {});
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.error.code, 'AI_SERVICES_DISABLED');
+  }
+});
+
 test('Owner cannot read detailed patient medical history', async () => {
   let queried = false;
   pool.query = async () => {
