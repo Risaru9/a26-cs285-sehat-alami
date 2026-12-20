@@ -1,2 +1,18 @@
 .register-form { margin-top: 22px; gap: 12px; }
 .register-form .login-role-switch { margin-top: 3px; }
+.register-secret-field { position: relative; }
+.register-secret-field input { padding-inline-end: 50px; }
+.register-secret-field button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #805d43;
+  cursor: pointer;
+}
+.register-secret-field button:hover { background: #f3e8d7; }
+.register-secret-field button:focus-visible { outline: 2px solid #805d43; outline-offset: -3px; }

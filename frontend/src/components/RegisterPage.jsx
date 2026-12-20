@@ -1,9 +1,28 @@
-import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import logo from '../assets/logo baru 1.png';
 import '../styles/LoginPage.css';
 import '../styles/RegisterPage.css';
 import { apiRequest } from '../chatApi';
+
+function SecretField({ label, ...inputProps }) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  const action = (visible ? 'Sembunyikan ' : 'Tampilkan ') + label.toLowerCase();
+
+  return (
+    <div className="login-input">
+      <label className="login-field-label" htmlFor={id}>{label}</label>
+      <div className="register-secret-field">
+        <input {...inputProps} id={id} type={visible ? 'text' : 'password'} required spellCheck={false} autoCapitalize="none" />
+        <button type="button" aria-controls={id} aria-label={action} title={action} onClick={() => setVisible(value => !value)}>
+          <Icon size={19} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function RegisterPage() {
   const [message, setMessage] = useState('');
@@ -42,11 +61,11 @@ function RegisterPage() {
           </header>
           <form className="login-form register-form" onSubmit={handleSubmit}>
             <label className="login-input"><span className="login-field-label">Username dari undangan</span><input name="username" type="text" autoComplete="username" minLength={3} maxLength={50} pattern="[A-Za-z0-9]+" required placeholder="Username"/></label>
-            <label className="login-input"><span className="login-field-label">Kode undangan sekali pakai</span><input name="invitationCode" type="password" minLength={32} maxLength={32} autoComplete="off" required placeholder="Kode pribadi dari Owner"/></label>
+            <SecretField label="Kode undangan sekali pakai" name="invitationCode" minLength={32} maxLength={32} autoComplete="off" placeholder="Kode pribadi dari Owner" />
             <label className="login-input"><span className="login-field-label">Nama lengkap</span><input type="text" name="fullName" placeholder="Nama lengkap" autoComplete="name" maxLength={100} required/></label>
             <label className="login-input"><span className="login-field-label">Email dari undangan</span><input type="email" name="email" placeholder="Email" autoComplete="email" maxLength={120} required/></label>
-            <label className="login-input"><span className="login-field-label">Password</span><input type="password" name="password" placeholder="Minimal 15 karakter" autoComplete="new-password" minLength={15} maxLength={72} required/></label>
-            <label className="login-input"><span className="login-field-label">Konfirmasi Password</span><input type="password" name="confirmPassword" placeholder="Konfirmasi Password" autoComplete="new-password" minLength={15} maxLength={72} required/></label>
+            <SecretField label="Password" name="password" placeholder="Minimal 15 karakter" autoComplete="new-password" minLength={15} maxLength={72} />
+            <SecretField label="Konfirmasi Password" name="confirmPassword" placeholder="Konfirmasi Password" autoComplete="new-password" minLength={15} maxLength={72} />
             <small>Gunakan frasa sandi yang unik dan mudah Anda ingat.</small>
             <button type="submit" className="login-submit" disabled={busy}>{busy?'Memverifikasi undangan...':'Aktifkan Akun'} <ArrowRight size={18} aria-hidden="true" /></button>
             <p className="login-signup">Sudah punya akun? <a href="/login" className="login-text-button">Masuk</a></p>
