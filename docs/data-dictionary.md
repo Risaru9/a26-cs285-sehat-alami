@@ -1,6 +1,9 @@
 # Kamus data awal
 
-Status: rancangan. Terapis dan PIC mengonfirmasi kolom wajib, kolom bersyarat, serta bentuk persetujuan sebelum tim menetapkan skema rekam medis.
+Status: kamus data awal. DDL aktual PostgreSQL yang menjadi sumber kebenaran
+nama kolom, tipe, constraint, dan relasi ada di
+[`database/schema.sql`](../database/schema.sql). Aturan klinis yang belum
+terwakili DDL tetap perlu dikonfirmasi terapis dan PIC.
 
 | Penyimpanan | Sumber | Isi |
 | --- | --- | --- |

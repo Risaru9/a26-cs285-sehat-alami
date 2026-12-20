@@ -1,0 +1,38 @@
+[
+  {
+    "id": "demo-reminder",
+    "title": "Pengingat booking melalui dashboard",
+    "version": "demo-v1",
+    "text": "Admin melihat pengingat pada dashboard ketika booking aktif memasuki 30 menit sebelum jadwal. Dashboard perlu terbuka. Booking batal tidak menghasilkan pengingat."
+  },
+  {
+    "id": "demo-return-metric",
+    "title": "Definisi kunjungan ulang 30 hari",
+    "version": "demo-v1",
+    "text": "Kunjungan ulang dalam 30 hari berarti ada kunjungan selesai setelah tanggal acuan hingga 30 hari sesudahnya. Booking dan ketidakhadiran tidak dihitung sebagai kunjungan selesai. Jika masa pengamatan belum genap 30 hari dan belum ada kunjungan ulang, data belum cukup untuk menentukan label negatif."
+  },
+  {
+    "id": "demo-services",
+    "title": "Katalog dan jam layanan Sehat Alami",
+    "version": "demo-v1",
+    "text": "Katalog Sehat Alami memuat akupunktur tubuh, akupunktur wajah, akupunktur slimming, bekam, pijat, dan totok wajah. Profil mencantumkan jam layanan 08.00–21.00 WIB dan reservasi melalui WhatsApp. Home service tersedia sesuai konfirmasi admin."
+  },
+  {
+    "id": "demo-performance-guide",
+    "title": "Panduan operasional booking dan kunjungan",
+    "version": "demo-v5",
+    "text": "Panduan pencatatan operasional booking dan kunjungan. Cocokkan status booking yang sudah lewat dengan catatan kunjungan selesai di dashboard, lalu perbarui status yang belum sesuai setelah dikonfirmasi oleh admin."
+  },
+  {
+    "id": "demo-service-no-show",
+    "title": "Panduan konfirmasi dan pengingat booking",
+    "version": "demo-v3",
+    "text": "Untuk booking tidak hadir atau no-show, periksa catatan konfirmasi reservasi dan log pengingat booking sebelum jadwal. Pastikan admin mengonfirmasi jadwal berikutnya melalui kanal resmi pelanggan. Pilih satu langkah pemeriksaan yang dapat dilakukan admin."
+  },
+  {
+    "id": "demo-customer-followup",
+    "title": "Panduan tindak lanjut pelanggan kembali",
+    "version": "demo-v1",
+    "text": "Untuk tindak lanjut pelanggan kembali, periksa catatan kontak dan kunjungan sebelumnya. Tawarkan jadwal yang sesuai melalui kanal resmi jika pelanggan menyetujui kontak. Lakukan tindak lanjut administratif berdasarkan data yang tersedia."
+  }
+]

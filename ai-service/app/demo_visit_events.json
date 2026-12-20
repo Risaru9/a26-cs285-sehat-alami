@@ -1,0 +1,27 @@
+{
+  "is_simulated": true,
+  "events": [
+    {"day_offset": -46, "customer_key": "demo_010", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -42, "customer_key": "demo_012", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -40, "customer_key": "demo_005", "event_type": "visit_completed", "service": "Pijat"},
+    {"day_offset": -30, "customer_key": "demo_001", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -29, "customer_key": "demo_010", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -27, "customer_key": "demo_011", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -25, "customer_key": "demo_012", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -24, "customer_key": "demo_002", "event_type": "visit_completed", "service": "Akupunktur wajah"},
+    {"day_offset": -23, "customer_key": "demo_013", "event_type": "booking_no_show", "service": "Akupunktur tubuh"},
+    {"day_offset": -22, "customer_key": "demo_004", "event_type": "booking_cancelled", "service": "Bekam"},
+    {"day_offset": -1, "customer_key": "demo_001", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": -1, "customer_key": "demo_008", "event_type": "visit_completed", "service": "Pijat"},
+    {"day_offset": 0, "customer_key": "demo_001", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": 1, "customer_key": "demo_002", "event_type": "visit_completed", "service": "Akupunktur wajah"},
+    {"day_offset": 2, "customer_key": "demo_003", "event_type": "booking_no_show", "service": "Akupunktur tubuh"},
+    {"day_offset": 3, "customer_key": "demo_001", "event_type": "visit_completed", "service": "Akupunktur tubuh"},
+    {"day_offset": 4, "customer_key": "demo_004", "event_type": "booking_cancelled", "service": "Bekam"},
+    {"day_offset": 5, "customer_key": "demo_005", "event_type": "visit_completed", "service": "Akupunktur slimming"},
+    {"day_offset": 6, "customer_key": "demo_006", "event_type": "booking_scheduled", "service": "Akupunktur tubuh"},
+    {"day_offset": 7, "customer_key": "demo_014", "event_type": "booking_no_show", "service": "Akupunktur tubuh"},
+    {"day_offset": 8, "customer_key": "demo_007", "event_type": "visit_completed", "service": "Pijat"},
+    {"day_offset": 27, "customer_key": "demo_009", "event_type": "visit_completed", "service": "Akupunktur wajah"}
+  ]
+}

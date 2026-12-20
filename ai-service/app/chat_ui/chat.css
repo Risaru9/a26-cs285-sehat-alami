@@ -1,0 +1,205 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, "Segoe UI", sans-serif;
+    color: #202f2a;
+    background: #f1f4ef;
+    --green: #145844;
+    --muted: #4b6259;
+    --line: #dce5de;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+p { margin: 0; }
+
+main {
+    width: min(880px, calc(100% - 40px));
+    margin: auto;
+    padding: 20px 0;
+}
+
+.masthead, .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.masthead {
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.brand { font-weight: 700; }
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--green);
+    color: #fff;
+    font-size: .86rem;
+    letter-spacing: .05em;
+}
+
+.masthead a {
+    color: var(--green);
+    font-size: .9rem;
+    text-underline-offset: 3px;
+}
+
+.chat {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 480px;
+    height: min(780px, calc(100dvh - 96px));
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 20px 26px;
+    border-bottom: 1px solid var(--line);
+}
+
+h1 {
+    margin: 0 0 5px;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    letter-spacing: -.035em;
+}
+
+.chat-header p, #question-hint { color: var(--muted); }
+.conversation {
+    overflow-y: auto;
+    padding: 22px 26px;
+    background: #fafcf9;
+}
+
+.examples {
+    display: grid;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.examples > p { font-weight: 650; }
+.example-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; }
+.example-list button {
+    padding: 10px 12px;
+    border: 1px solid #b8cfc1;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--green);
+    text-align: left;
+}
+.example-list button:hover { background: #e8f3ec; }
+
+.message {
+    width: fit-content;
+    max-width: min(100%, 630px);
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    max-width: 82%;
+    margin-left: auto;
+    border-color: #c8dfd1;
+    background: #e7f3ea;
+}
+
+.message.error {
+    border-color: #ebc0b7;
+    background: #fff4f1;
+}
+
+.message h2 {
+    margin: 0 0 5px;
+    color: var(--green);
+    font-size: .82rem;
+}
+.message.error h2 { color: #8d3025; }
+.message > p { white-space: pre-wrap; line-height: 1.55; }
+.details {
+    display: grid;
+    gap: 5px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.details h3 { font-size: inherit; margin: 3px 0 0; }
+.details ul { margin: 0; padding-left: 18px; }
+.intent {
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #e7f3ea;
+    color: var(--green);
+    font-weight: 650;
+}
+
+.loading { padding: 4px 0 8px; color: var(--muted); }
+.composer {
+    display: grid;
+    gap: 8px;
+    padding: 16px 26px;
+    border-top: 1px solid var(--line);
+}
+
+.composer label { font-size: .9rem; font-weight: 700; }
+.input-row { display: flex; align-items: flex-end; gap: 10px; }
+textarea {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #b9cbc0;
+    border-radius: 10px;
+    resize: none;
+    color: inherit;
+    background: #fff;
+}
+
+textarea::placeholder { color: #62736b; }
+.send {
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    font-weight: 700;
+}
+.send:hover:not(:disabled) { background: #0e4938; }
+.send:disabled { opacity: .65; }
+#question-hint { font-size: .8rem; }
+
+:where(button, a, textarea):focus-visible {
+    outline: 2px solid #137352;
+    outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    main { width: calc(100% - 20px); padding: 10px 0; }
+    .masthead { margin-bottom: 10px; }
+    .chat { height: calc(100dvh - 70px); border-radius: 14px; }
+    .chat-header, .conversation, .composer { padding: 14px; }
+    .example-list button { width: 100%; }
+}
