@@ -1,0 +1,5 @@
+{$API_DOMAIN} {
+    # Never expose the unauthenticated Ollama server; proxy only FastAPI.
+    reverse_proxy ae:7860
+    header -Server
+}

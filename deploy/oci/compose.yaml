@@ -1,0 +1,24 @@
+# Base staging stack: the AI service is only reachable from the VPS loopback.
+# Add compose.public.yaml after configuring a real DNS name and HTTPS.
+services:
+  ae:
+    build:
+      context: ../../ai-service
+      dockerfile: Dockerfile
+      args:
+        OLLAMA_IMAGE: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    environment:
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:?Set AI_SERVICE_API_KEY in the private env file}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in the private env file}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      PORT: "7860"
+    ports:
+      - "127.0.0.1:7860:7860"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "5", "http://localhost:7860/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 4
+    stop_grace_period: 30s
